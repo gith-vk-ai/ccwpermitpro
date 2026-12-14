@@ -150,7 +150,7 @@ export function Quiz() {
         aria-valuenow={step - 1}
       >
         <div
-          className="h-full rounded-full bg-teal transition-[width] duration-500 ease-out"
+          className="h-full rounded-full bg-accent transition-[width] duration-500 ease-out"
           style={{ width: `${Math.max(progress, 4)}%` }}
         />
       </div>
@@ -175,15 +175,15 @@ export function Quiz() {
                   aria-pressed={isSelected}
                   onClick={() => choose(a.id)}
                   className={[
-                    "group flex w-full items-center gap-3 rounded-2xl border-2 bg-surface text-left shadow-card transition duration-150",
-                    "hover:-translate-y-0.5 hover:border-teal/60 hover:shadow-lift active:translate-y-0 active:scale-[0.99]",
+                    "group flex w-full items-center gap-3 rounded-xl border-2 bg-surface text-left shadow-card transition duration-150",
+                    "hover:-translate-y-0.5 hover:border-accent/60 hover:shadow-lift active:translate-y-0 active:scale-[0.99]",
                     isGrid ? "min-h-24 flex-col justify-center px-3 py-4 text-center" : "min-h-16 px-4 py-3.5",
-                    isSelected ? "border-teal bg-teal-soft" : "border-transparent",
+                    isSelected ? "border-accent bg-accent-soft" : "border-transparent",
                   ].join(" ")}
                 >
                   {isGrid ? (
                     <>
-                      <span className="text-lg font-bold text-teal-dark">{a.badge}</span>
+                      <span className="text-lg font-bold text-royal">{a.badge}</span>
                       <span className="font-semibold text-navy">{a.label}</span>
                     </>
                   ) : (
@@ -192,7 +192,7 @@ export function Quiz() {
                         aria-hidden="true"
                         className={[
                           "flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-2 transition",
-                          isSelected ? "border-teal bg-teal" : "border-line group-hover:border-teal/60",
+                          isSelected ? "border-accent bg-accent" : "border-line group-hover:border-accent/60",
                         ].join(" ")}
                       >
                         {isSelected && (
@@ -234,7 +234,7 @@ export function QuizSkeleton() {
       <div className="mt-8 h-9 w-4/5 rounded-lg bg-line/70" />
       <div className="mt-6 grid grid-cols-2 gap-3">
         {Array.from({ length: 6 }, (_, i) => (
-          <div key={i} className="min-h-24 rounded-2xl bg-surface shadow-card" />
+          <div key={i} className="min-h-24 rounded-xl bg-surface shadow-card" />
         ))}
       </div>
     </div>

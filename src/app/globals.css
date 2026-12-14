@@ -1,21 +1,25 @@
 @import "tailwindcss";
 
 @theme {
-  --color-canvas: #f7f6f2;
+  /* Brand palette — Deep Navy / American Blue / American Red / Off White / White */
+  --color-canvas: #f4f5f7;
   --color-surface: #ffffff;
-  --color-navy: #14202e;
-  --color-ink: #222d3b;
-  --color-muted: #5b6573;
-  --color-line: #e3e0d8;
-  --color-teal: #a33a22;
-  --color-teal-dark: #802c19;
-  --color-teal-soft: #f7e6df;
-  --color-sun: #c9a227;
+  --color-navy: #0a1628;
+  --color-navy-2: #0f2142;
+  --color-royal: #002868;
+  --color-ink: #1c2738;
+  --color-muted: #566173;
+  --color-line: #dfe3ea;
+  --color-accent: #bf0a30;
+  --color-accent-dark: #990826;
+  --color-accent-soft: #fbe8ec;
+  --color-royal-soft: #e8edf6;
 
   --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
 
-  --shadow-card: 0 1px 2px rgb(20 32 46 / 0.04), 0 4px 16px rgb(20 32 46 / 0.06);
-  --shadow-lift: 0 2px 4px rgb(20 32 46 / 0.06), 0 12px 32px rgb(20 32 46 / 0.10);
+  --shadow-card: 0 1px 2px rgb(10 22 40 / 0.05), 0 6px 20px rgb(10 22 40 / 0.06);
+  --shadow-lift: 0 2px 4px rgb(10 22 40 / 0.08), 0 16px 36px rgb(10 22 40 / 0.14);
+  --shadow-cta: 0 1px 2px rgb(191 10 48 / 0.25), 0 10px 24px rgb(191 10 48 / 0.28);
 
   --animate-enter: enter 0.35s cubic-bezier(0.2, 0.7, 0.2, 1) both;
   --animate-rise: rise 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
@@ -45,12 +49,59 @@ body {
 }
 
 ::selection {
-  background: var(--color-teal-soft);
+  background: var(--color-accent-soft);
+  color: var(--color-navy);
 }
 
 :focus-visible {
-  outline: 3px solid var(--color-teal);
+  outline: 3px solid var(--color-royal);
   outline-offset: 2px;
+}
+
+/* Headings focused programmatically (quiz steps) don't need a visible ring */
+[tabindex="-1"]:focus-visible {
+  outline: none;
+}
+
+/* On dark (navy) surfaces a white ring stays visible */
+.on-dark :focus-visible {
+  outline-color: #fff;
+}
+
+/* Deep navy band used by the hero, CTA panels and footer */
+.bg-hero {
+  background:
+    radial-gradient(120% 90% at 85% 10%, rgb(0 40 104 / 0.9) 0%, transparent 60%),
+    linear-gradient(160deg, #0f2142 0%, #0a1628 55%, #081120 100%);
+}
+
+/* Soft fade so the hero flag melts into the background */
+.flag-fade {
+  -webkit-mask-image: radial-gradient(75% 80% at 70% 45%, #000 35%, transparent 100%);
+  mask-image: radial-gradient(75% 80% at 70% 45%, #000 35%, transparent 100%);
+}
+
+/* Small red-and-blue rule above section headings */
+.stripe-rule {
+  display: flex;
+  gap: 4px;
+}
+.stripe-rule::before,
+.stripe-rule::after {
+  content: "";
+  height: 4px;
+  border-radius: 999px;
+}
+.stripe-rule::before {
+  width: 36px;
+  background: var(--color-accent);
+}
+.stripe-rule::after {
+  width: 12px;
+  background: var(--color-royal);
+}
+.on-dark .stripe-rule::after {
+  background: #fff;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -66,6 +117,7 @@ body {
 /* Long-form legal / info pages */
 .prose-site h2 {
   font-size: 1.25rem;
+  letter-spacing: -0.01em;
   font-weight: 700;
   color: var(--color-navy);
   margin: 2rem 0 0.5rem;
@@ -83,7 +135,7 @@ body {
   margin-bottom: 0.35rem;
 }
 .prose-site a {
-  color: var(--color-teal-dark);
+  color: var(--color-royal);
   text-decoration: underline;
   text-underline-offset: 2px;
 }

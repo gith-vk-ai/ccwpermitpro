@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { Logo } from "@/components/Logo";
+import { SiteHeader } from "@/components/SiteChrome";
 import { Quiz, QuizSkeleton } from "@/components/Quiz";
 
 export const metadata: Metadata = {
@@ -12,10 +12,8 @@ export const metadata: Metadata = {
 export default function QuizPage() {
   return (
     <>
-      <header className="mx-auto flex w-full max-w-xl items-center px-4 py-4">
-        <Logo />
-      </header>
-      <main id="main" className="flex-1 px-4 pb-16 pt-2">
+      <SiteHeader width="max-w-xl" />
+      <main id="main" className="flex-1 px-4 pb-16 pt-8">
         <Suspense fallback={<QuizSkeleton />}>
           <Quiz />
         </Suspense>

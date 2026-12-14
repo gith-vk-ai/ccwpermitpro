@@ -10,8 +10,8 @@ export const metadata: Metadata = {
 export default function ResultsPage() {
   return (
     <>
-      <SiteHeader />
-      <main id="main" className="flex-1 px-4 pb-16 pt-2">
+      <SiteHeader width="max-w-2xl" />
+      <main id="main" className="flex-1 px-4 pb-16 pt-10">
         <Results />
       </main>
       <SiteFooter />

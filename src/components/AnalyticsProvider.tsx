@@ -34,11 +34,11 @@ export function AnalyticsProvider() {
     <div
       role="dialog"
       aria-label="Cookie preferences"
-      className="fixed inset-x-3 bottom-3 z-50 mx-auto max-w-xl animate-enter rounded-2xl border border-line bg-surface p-4 shadow-lift sm:inset-x-6 sm:p-5"
+      className="fixed inset-x-3 bottom-3 z-50 mx-auto max-w-xl animate-enter rounded-2xl border border-line border-t-4 border-t-royal bg-surface p-4 shadow-lift sm:inset-x-6 sm:p-5"
     >
       <p className="text-sm leading-relaxed text-muted">
         We use cookies to understand how visitors use this site and to measure our ads.{" "}
-        <Link href="/cookies/" className="font-medium text-teal-dark underline underline-offset-2">
+        <Link href="/cookies/" className="font-medium text-royal underline underline-offset-2">
           Cookie Policy
         </Link>
       </p>
@@ -46,7 +46,7 @@ export function AnalyticsProvider() {
         <button
           type="button"
           onClick={() => choose("granted")}
-          className="flex-1 rounded-xl bg-navy px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-ink"
+          className="flex-1 rounded-xl bg-royal px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-navy"
         >
           Accept
         </button>

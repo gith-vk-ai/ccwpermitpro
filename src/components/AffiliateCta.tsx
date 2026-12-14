@@ -43,7 +43,7 @@ export function AffiliateCta({
             provider: affiliate.provider,
           })
         }
-        className="group inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-teal px-7 py-4 text-lg font-bold text-white shadow-lift transition hover:-translate-y-0.5 hover:bg-teal-dark active:translate-y-0 sm:w-auto"
+        className="group inline-flex w-full items-center justify-center gap-2 rounded-xl bg-accent px-7 py-4 text-lg font-bold text-white shadow-cta transition hover:-translate-y-0.5 hover:bg-accent-dark active:translate-y-0 sm:w-auto"
       >
         {ctaVariants[variant]}
         <svg viewBox="0 0 20 20" aria-hidden="true" className="h-5 w-5 transition group-hover:translate-x-0.5">
