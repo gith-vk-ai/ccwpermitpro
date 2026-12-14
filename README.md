@@ -79,9 +79,13 @@ Po připojení repozitáře ve Workers Builds bude každý push do `main` = nasa
 
 ## Stav projektu (2026-12-14)
 
-- **Redesign** (commit `62f7bc7`) schválen, v `main`. Jde jen o vizuální změny: obsah, logika kvízu, affiliate odkazy, tracking a consent se nezměnily.
-- **Produkce** zatím běží na verzi z 2026-11-03 (commit `cae5500`); redesign čeká na `npx wrangler deploy`.
-- **Affiliate partner** nevybrán: `liveUrl` prázdné, CTA vede na `previewUrl`.
+- **Produkce**: nasazen redesign + bezpečnostní aktualizace (commit `e91fea3`, Cloudflare version `210cb3be-70a9-48b9-9d49-f3848b1eff5c`),
+  ručně přes `npx wrangler deploy`. Ověřeno: všechny stránky 200, 404 funguje, apex/http → 301 na `https://www.ccwpermitpro.com/`.
+- **Redesign** (commit `62f7bc7`): pouze vizuální změny – obsah, logika kvízu, affiliate odkazy, tracking a consent beze změny.
+- **Next.js 16.4.5** (commit `e91fea3`, z 16.4.1): oprava advisories pro 16.0.0–16.4.4 (GHSA-7qx7-33qx-rqx2, GHSA-f3mh-rxg3-f5g2,
+  GHSA-pc58-hwjq-p385, GHSA-rhh4-g77r-r9qj, GHSA-vc7v-qv4w-wrv8, GHSA-mfr8-8qww-v76h, GHSA-vvgp-ww4w-46vf), kvůli kterým build končil
+  `SecurityFatalError`. Jen patch, ostatní závislosti beze změny; build už neskončí bezpečnostním stopem. `npm audit --omit=dev`: 0 zranitelností.
+- **Zbývající audit (jen dev nástroje, ne produkční kód)**: wrangler/miniflare/undici/ws, cross-spawn, minimatch, typescript-eslint – neřešeno.
+- **Affiliate partner** nevybrán: `liveUrl` prázdné, CTA vede na `previewUrl` (`https://countrywideconcealed.com/`).
 - **Tracking**: `gtmId` v `src/config/tracking.ts` je prázdné → GTM/pixely NewsBreak a Revcontent se zatím nenačítají; `requireConsent: false`.
-- **Bezpečnost**: Next.js 16.4.1 hlásí při buildu známou zranitelnost (build pokračuje po upozornění). Upgrade se řeší samostatně, zatím neproveden.
-- **Doména**: `www.ccwpermitpro.com` je kanonická, apex a http přesměrovávají 301.
+- **Nasazování**: Git integrace v Cloudflare stále nepřipojená → po pushi do `main` je nutné `npx wrangler deploy`.
