@@ -14,10 +14,27 @@ Stejná kostra jako [languagesup](https://github.com/gith-vk-ai/languagesup).
 | Texty výsledků (personalizace) | `src/lib/personalize.ts` |
 | Kontaktní e-mail, datum právních textů | `src/config/site.ts` |
 | Hlavní stránka | `src/app/page.tsx` |
-| Barvy | `src/app/globals.css` (tokeny `teal*` = hlavní akcent, teď cihlově červená) |
+| Barvy, gradient hero, dekorace | `src/app/globals.css` (tokeny v `@theme`) |
+| Vlajka a hvězdy v hero sekci | `src/components/HeroFlag.tsx` |
+| Hlavička, patička | `src/components/SiteChrome.tsx` |
+
+### Design
+Americká vizuální identita (redesign 2026-12-14): dominantní tmavě modrá, bílá, decentní červené akcenty.
+
+| Token | Barva | Použití |
+| --- | --- | --- |
+| `navy` | `#0A1628` Deep Navy | nadpisy, hero, patička |
+| `royal` | `#002868` American Blue | ikony, sekundární akcenty, fokus |
+| `accent` | `#BF0A30` American Red | CTA tlačítka, drobné detaily |
+| `canvas` | `#F4F5F7` Off White | světle šedé sekce |
+| `surface` | `#FFFFFF` | bílé sekce, karty |
+
+Hero: tmavě modrý gradient (`.bg-hero`) + zvlněná vlajka jako inline SVG generované při buildu (bez rastrových obrázků),
+průhlednost ~9 % mobil / ~13 % desktop, prolnutí maskou (`.flag-fade`). Sekce se střídají tmavá → bílá → světle šedá → tmavá patička.
+Záměrně bez vládních pečetí/odznaků, militaristických prvků a vyobrazení zbraní – web nesmí působit jako oficiální portál.
 
 ### Affiliate
-Dokud je `liveUrl` prázdné, CTA vede na neaffiliate `previewUrl` (zatím placeholder – doplnit partnera).
+Dokud je `liveUrl` prázdné, CTA vede na neaffiliate `previewUrl` (teď `https://countrywideconcealed.com/`, prostý odkaz bez affiliate ID).
 Po vložení schváleného affiliate odkazu do `liveUrl` se automaticky používá ten.
 `NEXT_PUBLIC_AFFILIATE_MODE=preview` vynutí preview i při vyplněném `liveUrl`.
 
@@ -48,7 +65,23 @@ npx wrangler dev   # lokálně servíruje out/ stejně jako Cloudflare
 
 ## Nasazení (Cloudflare Workers)
 
-Cloudflare při každém pushu do `main` spustí `npx wrangler deploy`. Wrangler si podle `wrangler.jsonc` sám
-spustí `npm run build` a nahraje `out/` – build command v dashboardu proto může zůstat prázdný.
+**Git integrace (Workers Builds) zatím není v Cloudflare připojená** – push do `main` web sám nenasadí.
+Všechna dosavadní nasazení proběhla ručně z čistého, commitnutého stavu `main`:
 
-Každý push do `main` = nasazení na živý web.
+```bash
+npx wrangler deploy   # podle wrangler.jsonc spustí npm run build a nahraje out/
+```
+
+Ověření: `curl -s "https://www.ccwpermitpro.com/?nocache=$(date +%s)"` a `npx wrangler deployments list`.
+Rollback: `npx wrangler rollback`.
+
+Po připojení repozitáře ve Workers Builds bude každý push do `main` = nasazení na živý web (build command v dashboardu může zůstat prázdný).
+
+## Stav projektu (2026-12-14)
+
+- **Redesign** (commit `62f7bc7`) schválen, v `main`. Jde jen o vizuální změny: obsah, logika kvízu, affiliate odkazy, tracking a consent se nezměnily.
+- **Produkce** zatím běží na verzi z 2026-11-03 (commit `cae5500`); redesign čeká na `npx wrangler deploy`.
+- **Affiliate partner** nevybrán: `liveUrl` prázdné, CTA vede na `previewUrl`.
+- **Tracking**: `gtmId` v `src/config/tracking.ts` je prázdné → GTM/pixely NewsBreak a Revcontent se zatím nenačítají; `requireConsent: false`.
+- **Bezpečnost**: Next.js 16.4.1 hlásí při buildu známou zranitelnost (build pokračuje po upozornění). Upgrade se řeší samostatně, zatím neproveden.
+- **Doména**: `www.ccwpermitpro.com` je kanonická, apex a http přesměrovávají 301.
