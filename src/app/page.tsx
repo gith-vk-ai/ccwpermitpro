@@ -21,7 +21,7 @@ function QuizCta({ className = "", tone = "light" }: { className?: string; tone?
         </svg>
       </Link>
       <p className={`mt-3 text-center text-sm sm:text-left ${tone === "dark" ? "text-white/70" : "text-muted"}`}>
-        Free 60-second quiz • No signup required • 18+ only
+        Free 60-second quiz • No signup required
       </p>
     </div>
   );
@@ -29,7 +29,7 @@ function QuizCta({ className = "", tone = "light" }: { className?: string; tone?
 
 const steps = [
   { label: "Check your state's rules", done: true },
-  { label: "Complete approved training", done: false },
+  { label: "Complete your training", done: false },
   { label: "Submit your application", done: false },
   { label: "Carry with confidence", done: false },
 ];
@@ -113,7 +113,7 @@ const familiar: { icon: ReactNode; title: string; body: string }[] = [
       </svg>
     ),
     title: "The “what if” question",
-    body: "You want to protect your family, but you're not sure what the law expects of you if you ever had to.",
+    body: "You want to protect your family, but you're not sure what the law expects if you ever have to use your firearm.",
   },
 ];
 
@@ -145,11 +145,11 @@ export default function Home() {
                 Thinking About Getting Your Concealed Carry Permit?
               </h1>
               <p className="mt-5 max-w-xl text-pretty text-lg leading-relaxed text-white/75">
-                Maybe you&apos;ve looked up the requirements once or twice. But between state laws,
-                training rules, and paperwork, it&apos;s hard to know what the right first step is.
+                Maybe you&apos;ve looked up the requirements once or twice. Between state laws,
+                training, and paperwork, it&apos;s hard to know where to start.
               </p>
               <p className="mt-6 max-w-xl border-l-4 border-accent pl-4 text-lg font-semibold leading-snug text-white">
-                Being a responsible carrier starts with the right knowledge — not just a permit card.
+                Responsible carry starts with the right knowledge — not just a permit card.
               </p>
               <QuizCta className="mt-8" tone="dark" />
             </div>
@@ -182,17 +182,16 @@ export default function Home() {
           <div className="mx-auto grid w-full max-w-6xl gap-10 px-4 py-16 sm:px-6 md:grid-cols-[1fr_auto] md:items-center md:py-20">
             <div className="max-w-2xl space-y-4 text-lg leading-relaxed text-ink">
               <p>
-                Plenty of people who want to carry responsibly put it off — not because they
-                aren&apos;t serious, but because the process looks more complicated than it is.
+                Plenty of responsible people put it off — not because they aren&apos;t serious, but
+                because the process looks complicated.
               </p>
               <p>
                 Quality training can cover safe handling, the legal basics of self-defense, and
                 what your state expects from permit holders.
               </p>
               <p className="border-l-4 border-royal pl-4 font-semibold text-navy">
-                Answer seven quick questions to see whether you appear to meet the basic
-                requirements of the training program we work with. Your answers about those
-                requirements stay in your browser.
+                Answer seven quick questions to see if you meet the basic requirements of the
+                training program we work with. Your personal answers never leave your browser.
               </p>
             </div>
             <QuizCta className="md:w-80" />

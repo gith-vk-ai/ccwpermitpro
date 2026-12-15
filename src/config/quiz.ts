@@ -49,7 +49,7 @@ export const questions: Question[] = [
   {
     id: "state",
     prompt: "Which state do you live in?",
-    helper: "Concealed carry rules are set by each state.",
+    helper: "Concealed carry rules vary by state.",
     layout: "state",
     answers: [
       ...Object.entries(stateNames)
@@ -60,22 +60,23 @@ export const questions: Question[] = [
   },
   {
     id: "age",
-    prompt: "Are you 21 or older?",
+    prompt: "How old are you?",
     layout: "list",
     answers: [
-      { id: "yes", label: "Yes, I'm 21 or older" },
-      { id: "no", label: "No, I'm under 21", eligibilityCheck: true },
+      { id: "yes", label: "21 or older" },
+      { id: "no", label: "Under 21", eligibilityCheck: true },
     ],
   },
   {
     id: "mental",
-    prompt: "Has a court ever declared you mentally incompetent?",
+    prompt: "Has a court ever ruled that you are mentally incompetent?",
+    helper: "A few quick background questions. Your answers stay private in your browser.",
     layout: "list",
     answers: yesNoUnsure,
   },
   {
     id: "protective",
-    prompt: "Are you currently subject to a protective or restraining order issued by a court?",
+    prompt: "Are you currently under a court-issued protective or restraining order?",
     layout: "list",
     answers: yesNoUnsure,
   },
@@ -93,7 +94,7 @@ export const questions: Question[] = [
   },
   {
     id: "discharge",
-    prompt: "Have you received a dishonorable discharge from the U.S. Armed Forces?",
+    prompt: "Were you ever dishonorably discharged from the U.S. Armed Forces?",
     layout: "list",
     answers: [
       { id: "yes", label: "Yes", eligibilityCheck: true },

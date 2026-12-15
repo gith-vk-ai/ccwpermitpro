@@ -30,14 +30,14 @@ export default function AboutPage() {
         certificate of completion, not a permit — and decide for yourself whether it fits your
         needs.
       </p>
-      <h2>What we don&apos;t do</h2>
+      <h2>Good to know</h2>
       <ul>
         <li>We don&apos;t give legal advice. Laws differ by state and change over time — always check your state&apos;s official sources or consult a licensed attorney.</li>
         <li>We don&apos;t issue permits, sell firearms, or sell training courses ourselves.</li>
-        <li>We don&apos;t guarantee that any course will be accepted for your state&apos;s permit.</li>
         <li>
-          Our quiz is not a complete list of legal requirements and does not determine whether you
-          are eligible for a permit — only your state&apos;s issuing authority can.
+          Our quiz covers only the basic requirements of the training program we work with. Only
+          your state can decide whether you&apos;re eligible for a permit, or whether a course counts
+          toward it.
         </li>
       </ul>
       <h2>Who this site is for</h2>

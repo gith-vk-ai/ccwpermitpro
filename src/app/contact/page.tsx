@@ -19,10 +19,9 @@ export default function ContactPage() {
         </a>
       </p>
       <p>
-        Please note that CCWPermitPro does not sell training courses or issue permits, and we
-        can&apos;t give legal advice about your situation. For questions about a course, account,
-        or billing on an external platform, please contact that provider directly. For questions
-        about permit eligibility, contact your state&apos;s issuing agency or a licensed attorney.
+        We don&apos;t sell courses or issue permits. For course or billing questions, please contact
+        the provider directly. For eligibility questions, contact your state or local permit office
+        or a licensed attorney.
       </p>
     </InfoPage>
   );

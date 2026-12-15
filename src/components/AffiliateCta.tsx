@@ -8,8 +8,8 @@ import { outboundUrl } from "@/lib/outbound";
 
 /** CTA label variants kept here for future A/B tests. */
 export const ctaVariants = {
-  a: "Explore Training Options",
-  b: "See How It Works",
+  a: "See How It Works",
+  b: "Get Started",
 } as const;
 
 export function AffiliateCta({
@@ -52,8 +52,8 @@ export function AffiliateCta({
         {affiliate.openInNewTab && <span className="sr-only">(opens in a new tab)</span>}
       </a>
       <p className={`mt-3 text-xs leading-relaxed ${subtle}`}>
-        Disclosure: We may earn a commission if you purchase through links on this website, at no
-        additional cost to you.{" "}
+        Disclosure: We may earn a commission if you buy through this link, at no extra cost to
+        you.{" "}
         <Link href="/affiliate-disclosure/" className="underline underline-offset-2">
           Learn more
         </Link>

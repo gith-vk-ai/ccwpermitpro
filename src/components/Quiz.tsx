@@ -166,7 +166,7 @@ export function Quiz() {
   const confirmGeo = isStateStep && geo && !geoDismissed && !state.answers.state ? geo : null;
   const heading = confirmGeo ? `Do you live in ${confirmGeo.stateName}?` : renderPrompt(question.prompt);
   const helper = confirmGeo
-    ? "We pre-selected this from your approximate location. Please confirm it or choose your state."
+    ? "Based on your approximate location. Confirm it or pick a different state."
     : question.helper;
   const storedState = state.answers.state && state.answers.state !== OUTSIDE_US ? state.answers.state : "";
   const stateValue = stateChoice ?? storedState;

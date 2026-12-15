@@ -14,7 +14,7 @@ Stejná kostra jako [languagesup](https://github.com/gith-vk-ai/languagesup).
 | Logika výsledku (fit / check / notfit / outside) | `src/lib/personalize.ts` |
 | Texty výsledkové stránky | `src/components/Results.tsx` (`copy`) |
 | Kde se ukládají odpovědi (citlivé jen v paměti) | `src/lib/quiz-state.ts` |
-| Modální okno „Are you sure?“ | `src/components/ConfirmAnswerDialog.tsx` |
+| Modální okno „Just to confirm“ | `src/components/ConfirmAnswerDialog.tsx` |
 | Geolokace: endpoint `/api/geo` | `worker/index.js` |
 | Geolokace: klient, seznam států | `src/lib/geo.ts`, `src/config/geo.ts` |
 | Kontaktní e-mail, datum právních textů | `src/config/site.ts` |
@@ -50,13 +50,23 @@ Texty záměrně neuvádějí konkrétní požadavky jednotlivých států (liš
 1. **Stát bydliště** – s geolokací „Do you live in Texas?“ (potvrdit / vybrat jiný), jinak výběr ze 50 států + DC, případně „I don't live in the U.S.“.
 2.–7. **Šest základních podmínek tréninkového programu** (podle partnera; na jeho veřejné homepage je nevypisuje): věk 21+, soudní prohlášení
    duševní nezpůsobilosti, ochranné/omezující soudní opatření, odsouzení za felony, užívání/distribuce nelegálních drog, dishonorable discharge.
-   Otázky jen přeformulovávají podmínky, bez vlastní právní interpretace. Odpovědi Yes / No / I'm not sure (věk Yes / No).
+   Otázky jen přeformulovávají podmínky, bez vlastní právní interpretace. Aktuální znění:
+   - věk: „How old are you?“ → „21 or older“ / „Under 21“ (hranice 21 je požadavek programu, ne univerzální zákonná hranice; web jako celek je pro 18+, viz About a Privacy);
+   - „Has a court ever ruled that you are mentally incompetent?“ (s úvodní větou „A few quick background questions. Your answers stay private in your browser.“);
+   - „Are you currently under a court-issued protective or restraining order?“;
+   - „Have you ever been convicted of a felony?“;
+   - „Do you use or distribute illegal drugs?“;
+   - „Were you ever dishonorably discharged from the U.S. Armed Forces?“ (odpověď „No, or I never served“).
+   Odpovědi Yes / No / I'm not sure; u věku „21 or older“ / „Under 21“ (interně stále `yes` / `no`).
 
-Odpověď s `eligibilityCheck: true` (věk „No“, ostatní „Yes“) nejdřív otevře modální okno „Are you sure?“ – Review / křížek / Esc / klik mimo
-vrátí k otázce s původní odpovědí, Confirm ji uloží. Okno nenapovídá, jakou odpověď zvolit.
+Odpověď s `eligibilityCheck: true` (věk „Under 21“, ostatní „Yes“) nejdřív otevře modální okno „Just to confirm“ („This answer may affect
+your eligibility. Requirements vary by state.“) – „Go back“ / křížek / Esc / klik mimo vrátí k otázce s původní odpovědí, „Keep my answer“
+ji uloží. Okno nenapovídá, jakou odpověď zvolit.
 
 Výsledek (`src/lib/personalize.ts`): **fit** (vše splněno) a **check** (aspoň jedno „I'm not sure“) ukazují popis kurzu + affiliate CTA;
 **notfit** (aspoň jedna potvrzená vylučující odpověď) a **outside** (mimo USA) CTA nezobrazují. Výsledek nikdy nezaručuje nárok na povolení.
+Box s nabídkou („Your next step“) rozlišuje bezplatné instruktážní video, certifikát o výcviku a povolení (to vydává stát). CTA varianta `a`
+= „See How It Works“ (výchozí), `b` = „Get Started“ (zatím nepoužitá, pro A/B test); u CTA zůstává affiliate disclosure.
 
 ### Citlivá data
 - Odpovědi na otázky 2–7 jsou jen v paměti stránky (`src/lib/quiz-state.ts`) – nikdy v `sessionStorage`, cookies ani URL; po reloadu zmizí
@@ -127,4 +137,11 @@ Po připojení repozitáře ve Workers Builds bude každý push do `main` = nasa
   GHSA-pc58-hwjq-p385, GHSA-rhh4-g77r-r9qj, GHSA-vc7v-qv4w-wrv8, GHSA-mfr8-8qww-v76h, GHSA-vvgp-ww4w-46vf), kvůli kterým build končil
   `SecurityFatalError`. Jen patch, ostatní závislosti beze změny; build už neskončí bezpečnostním stopem. `npm audit --omit=dev`: 0 zranitelností.
 - **Zbývající audit (jen dev nástroje, ne produkční kód)**: wrangler/miniflare/undici/ws, cross-spawn, minimatch, typescript-eslint – neřešeno.
-- **Nasazování**: Git integrace v Cloudflare stále nepřipojená → po pushi do `main` je nutné `npx wrangler deploy`.
+- **Revize textů (2026-12-15, v `main`, ZATÍM NENASAZENO)**: jazyková revize landing page, kvízu, modálního okna, výsledků, About, Contact
+  a OG obrázku; odstraněno „18+ only“ z mikrotextu (landing + OG), 18+ zůstává v About a Privacy, věková otázka kvízu 21+ (požadavek programu).
+  Logika, kritéria, tracking a affiliate odkazy beze změny (ověřeno porovnáním všech 1 458 kombinací odpovědí s předchozí verzí a průchodem
+  fit / check / notfit / outside v prohlížeči na desktopu i mobilu). **Produkce stále běží se starými texty (`6433a97`) až do `wrangler deploy`.**
+- **iCloud duplikáty**: `~/Desktop` je synchronizovaný přes iCloud, který vytváří konfliktní kopie „… 2“, „… 3“ (i v `.git`, `.next`, `out/`).
+  Před `wrangler deploy` vždy ověřit `find out -name "* [0-9]*"` (musí být prázdné – `out/` se nahrává celé), případně `rm -rf .next out`
+  a nový build. 2026-12-15 odstraněny `.git/index 2` a neplatný ref `refs/remotes/origin/main 2` (blokoval `git fetch`); `git fsck` čistý.
+- **Nasazování** (znovu ověřeno 2026-12-15: žádné GitHub Actions, webhooky ani check runs): Git integrace v Cloudflare stále nepřipojená → po pushi do `main` je nutné `npx wrangler deploy`.

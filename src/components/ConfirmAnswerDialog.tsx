@@ -66,11 +66,10 @@ export function ConfirmAnswerDialog({
 
         <div className="stripe-rule" aria-hidden="true" />
         <h2 id="confirm-answer-title" className="mt-4 pr-8 text-2xl font-extrabold tracking-tight text-navy">
-          Are you sure?
+          Just to confirm
         </h2>
         <p id="confirm-answer-text" className="mt-3 leading-relaxed text-muted">
-          Your answer may affect your eligibility for a concealed carry permit. Eligibility requirements vary by
-          state.
+          This answer may affect your eligibility. Requirements vary by state.
         </p>
 
         <div className="mt-6 flex flex-col gap-3 sm:flex-row">
@@ -80,14 +79,14 @@ export function ConfirmAnswerDialog({
             onClick={onReview}
             className="flex-1 rounded-xl bg-accent px-5 py-3 font-bold text-white shadow-cta transition hover:bg-accent-dark"
           >
-            Review my answer
+            Go back
           </button>
           <button
             type="button"
             onClick={onConfirm}
             className="flex-1 rounded-xl border-2 border-royal/30 bg-surface px-5 py-3 font-bold text-royal transition hover:border-royal hover:bg-royal-soft"
           >
-            Confirm my answer
+            Keep my answer
           </button>
         </div>
       </div>

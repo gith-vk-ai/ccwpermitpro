@@ -33,7 +33,7 @@ export default function Image() {
           <div style={{ fontSize: 66, fontWeight: 800, lineHeight: 1.1, letterSpacing: -1 }}>
             Thinking about getting your concealed carry permit?
           </div>
-          <div style={{ fontSize: 30, color: "#566173" }}>Free 60-second quiz • No signup required • 18+ only</div>
+          <div style={{ fontSize: 30, color: "#566173" }}>Free 60-second quiz • No signup required</div>
         </div>
       </div>
     ),
