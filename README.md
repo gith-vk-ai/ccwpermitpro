@@ -48,7 +48,7 @@ Texty záměrně neuvádějí konkrétní požadavky jednotlivých států (liš
 
 ### Kvíz
 1. **Stát bydliště** – s geolokací „Do you live in Texas?“ (potvrdit / vybrat jiný), jinak výběr ze 50 států + DC, případně „I don't live in the U.S.“.
-2.–7. **Šest základních podmínek tréninkového programu** (podle partnera; na jeho veřejné homepage je nevypisuje): věk 21+, soudní prohlášení
+2.–7. **Šest základních podmínek tréninkového programu** (ověřeno 2026-12-15 na `countrywideconcealed.com/{stát}/registration`, viz tabulka níže): věk 21+, soudní prohlášení
    duševní nezpůsobilosti, ochranné/omezující soudní opatření, odsouzení za felony, užívání/distribuce nelegálních drog, dishonorable discharge.
    Otázky jen přeformulovávají podmínky, bez vlastní právní interpretace. Aktuální znění:
    - věk: „How old are you?“ → „21 or older“ / „Under 21“ (hranice 21 je požadavek programu, ne univerzální zákonná hranice; web jako celek je pro 18+, viz About a Privacy);
@@ -59,12 +59,35 @@ Texty záměrně neuvádějí konkrétní požadavky jednotlivých států (liš
    - „Were you ever dishonorably discharged from the U.S. Armed Forces?“ (odpověď „No, or I never served“).
    Odpovědi Yes / No / I'm not sure; u věku „21 or older“ / „Under 21“ (interně stále `yes` / `no`).
 
+**Kritéria poskytovatele vs. náš kvíz** (ověřeno v prohlížeči 2026-12-15, `countrywideconcealed.com/texas/registration`):
+poskytovatel vyžaduje „To Begin, Please Certify the Following“ – 6 prohlášení No/Yes; „No“ otevře okno „Are you sure? … may not qualify
+for a concealed carry permit“ a návštěvník zůstane u otázky (pokračovat lze jen odpovědí Yes). Pak registrace (jméno, e-mail, telefon, ZIP)
+pro „FREE access to the Certification Video“; certifikace je placená.
+
+| # | Poskytovatel | Náš kvíz | Stav |
+| --- | --- | --- | --- |
+| 1 | of legal age to hold a permit from the state of {stát} | 21 or older / Under 21 | **naše volba** – poskytovatel: věk podle státu (FAQ: 18–25) |
+| 2 | not deemed mentally insane by a court of law | court ruled mentally incompetent | odpovídá |
+| 3 | no restraining order or protective order issued against me | currently under a court-issued protective or restraining order | odpovídá |
+| 4 | never convicted of a felony | ever convicted of a felony | shodné |
+| 5 | not an unlawful user or distributor of any illegal drugs | use or distribute illegal drugs | shodné |
+| 6 | not dishonorably discharged from any branch of the US Armed forces | ever dishonorably discharged | shodné |
+
+Jen naše: otázka na stát + výsledek outside, odpověď „I'm not sure“ + výsledek check, neutrálnější modální okno.
+**Věková hranice – rozhodnutí 2026-12-15: varianta A, jednotná hranice 21 let.** Je to naše konzervativní volba, ne požadavek
+poskytovatele (ten chce „legal age“ podle státu) ani univerzální zákonná hranice (část států vydává povolení od 18/19 let, mění se
+i soudně – např. Florida, *Eubanks v. State*, 17. 6. 2026). **Otevřený bod pro budoucí revizi:** hranice podle zvoleného státu –
+B) tabulka 18/19/21 ověřená z oficiálních zdrojů (vyžaduje údržbu), C) otázka „old enough … in {stát}?“ jako u poskytovatele,
+D) věková pásma Under 18 / 18–20 / 21+. Každá varianta mění kvalifikační logiku a vyžaduje schválení.
+
 Odpověď s `eligibilityCheck: true` (věk „Under 21“, ostatní „Yes“) nejdřív otevře modální okno „Just to confirm“ („This answer may affect
 your eligibility. Requirements vary by state.“) – „Go back“ / křížek / Esc / klik mimo vrátí k otázce s původní odpovědí, „Keep my answer“
 ji uloží. Okno nenapovídá, jakou odpověď zvolit.
 
 Výsledek (`src/lib/personalize.ts`): **fit** (vše splněno) a **check** (aspoň jedno „I'm not sure“) ukazují popis kurzu + affiliate CTA;
 **notfit** (aspoň jedna potvrzená vylučující odpověď) a **outside** (mimo USA) CTA nezobrazují. Výsledek nikdy nezaručuje nárok na povolení.
+**notfit** zobrazuje jen neutrální text „Additional Information Needed“ / „Concealed carry requirements vary by state and individual
+circumstances. Some of your answers may require additional clarification.“ – bez CTA, bez odkazů a bez právní poznámky (ta je jen u fit/check).
 Box s nabídkou („Your next step“) rozlišuje bezplatné instruktážní video, certifikát o výcviku a povolení (to vydává stát). CTA varianta `a`
 = „See How It Works“ (výchozí), `b` = „Get Started“ (zatím nepoužitá, pro A/B test); u CTA zůstává affiliate disclosure.
 
@@ -132,8 +155,9 @@ Po připojení repozitáře ve Workers Builds bude každý push do `main` = nasa
 - **Kvíz** (commit `6433a97`): stát + 6 kvalifikačních otázek partnera, výsledky fit/check/notfit/outside, citlivé odpovědi jen v paměti
   a mimo analytiku; texty landing page, About, Privacy a Cookie Policy aktualizované (Privacy + Cookie „Last updated“ December 15, 2026).
 - **Affiliate**: `liveUrl` = MaxBounty odkaz (offer `o=24547`, parametry beze změny, sub-ID vypnuté), `provider: "maxbounty"`.
-  Přesměrování: MaxBounty → clckme.com → Countrywide Concealed `/{stát}/registration` (registrační formulář; `skip=y` přeskakuje
-  jejich vlastní dotazník – kvalifikační kontrola je tak jen v našem kvízu).
+  Přesměrování: MaxBounty → clckme.com → Countrywide Concealed `/{stát}/registration` (registrační formulář).
+  `skip=y` vlastní dotazník poskytovatele **nepřeskakuje** (ověřeno 2026-12-15) – jen se propisuje do jeho upsell odkazu
+  `concealedcoalition.com/ccu?skip=y`. Každý návštěvník u poskytovatele znovu potvrzuje jeho 6 prohlášení.
 - **Tracking**: `gtmId` prázdné → GTM, pixely NewsBreak/Revcontent ani CPV One se nenačítají (zatím záměrně neimplementováno).
 - **Redesign** (commit `62f7bc7`): pouze vizuální změny – obsah, logika kvízu, affiliate odkazy, tracking a consent beze změny.
 - **Next.js 16.4.5** (commit `e91fea3`, z 16.4.1): oprava advisories pro 16.0.0–16.4.4 (GHSA-7qx7-33qx-rqx2, GHSA-f3mh-rxg3-f5g2,
@@ -147,4 +171,6 @@ Po připojení repozitáře ve Workers Builds bude každý push do `main` = nasa
 - **iCloud duplikáty**: `~/Desktop` je synchronizovaný přes iCloud, který vytváří konfliktní kopie „… 2“, „… 3“ (i v `.git`, `.next`, `out/`).
   Před `wrangler deploy` vždy ověřit `find out -name "* [0-9]*"` (musí být prázdné – `out/` se nahrává celé), případně `rm -rf .next out`
   a nový build. 2026-12-15 odstraněny `.git/index 2` a neplatný ref `refs/remotes/origin/main 2` (blokoval `git fetch`); `git fsck` čistý.
+- **notfit bez CTA (2026-12-15)**: neutrální text „Additional Information Needed“, žádné affiliate ani jiné
+  odkazy, právní poznámka jen u fit/check. Logika, kritéria, modální okno, tracking a affiliate odkazy beze změny.
 - **Nasazování** (znovu ověřeno 2026-12-15: žádné GitHub Actions, webhooky ani check runs): Git integrace v Cloudflare stále nepřipojená → po pushi do `main` je nutné `npx wrangler deploy`.

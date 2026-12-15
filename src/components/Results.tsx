@@ -21,10 +21,9 @@ const copy: Record<Outcome, { title: string; body: string[] }> = {
     ],
   },
   notfit: {
-    title: "This program may not be the right fit for you.",
+    title: "Additional Information Needed",
     body: [
-      "Based on your answers, you may not meet one of its basic requirements, so we're not recommending it.",
-      "Rules vary by state. Your state or local permit office, or a licensed attorney, can explain how they apply to you.",
+      "Concealed carry requirements vary by state and individual circumstances. Some of your answers may require additional clarification.",
     ],
   },
   outside: {
@@ -109,7 +108,7 @@ export function Results() {
         </section>
       )}
 
-      {data.outcome !== "outside" && (
+      {(data.outcome === "fit" || data.outcome === "check") && (
         <p className="mt-8 animate-rise border-l-4 border-royal pl-4 text-sm leading-relaxed text-muted [animation-delay:200ms]">
           This quiz covers only the training program&apos;s basic requirements. It isn&apos;t legal advice — only
           your state can decide whether you&apos;re eligible for a permit.
