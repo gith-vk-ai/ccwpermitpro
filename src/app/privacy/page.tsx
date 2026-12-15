@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 
 export default function PrivacyPage() {
   return (
-    <InfoPage title="Privacy Policy" updated={site.legalUpdated}>
+    <InfoPage title="Privacy Policy" updated="December 15, 2026">
       <p>
         This Privacy Policy explains what information CCWPermitPro.com (&quot;CCWPermitPro,&quot;
         &quot;we,&quot; &quot;us&quot;) collects, how it is used, and the choices available to you.
@@ -27,13 +27,28 @@ export default function PrivacyPage() {
         page, and time of visit. This is used to deliver the site, keep it secure, and maintain
         performance.
       </p>
+      <h2>Approximate location</h2>
+      <p>
+        To pre-select your state in the quiz, our site asks our hosting provider (Cloudflare) for
+        the approximate location it derives from your connection — country, state, and city. We
+        don&apos;t use GPS or any outside location service, and we don&apos;t store this
+        information. You can always confirm or change the suggested state.
+      </p>
       <h2>Quiz answers</h2>
       <p>
-        Your quiz answers are stored in your browser&apos;s session storage to show your
-        personalized results. Unless you have opted out (see below), your answers are also sent to our
-        analytics tools as events (never together with your name or email, which we don&apos;t
-        collect) so we can understand which questions resonate and where people drop off. Our quiz is a reflection tool, not
-        legal advice or an assessment of your eligibility for a permit.
+        Your state of residence is kept in your browser&apos;s session storage so you can move
+        between questions; it is cleared when you close the tab. Unless you have opted out (see
+        below), it is also sent to our analytics tools along with quiz progress.
+      </p>
+      <p>
+        Your answers to the qualification questions (age, court rulings, protective orders,
+        convictions, drug use, and military discharge) are sensitive. They are kept only in the
+        open page&apos;s memory to show your result, are deleted when you reload or close the page,
+        and are never stored or sent to us, our analytics tools, advertising networks, or our
+        affiliate partners. Your result is not sent anywhere either.
+      </p>
+      <p>
+        The quiz is not legal advice and does not determine whether you are eligible for a permit.
       </p>
       <h2>Analytics, advertising, and campaign data</h2>
       <p>

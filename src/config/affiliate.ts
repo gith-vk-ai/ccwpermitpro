@@ -10,8 +10,9 @@
  *   Partner: Countrywide Concealed.
  */
 export const affiliate = {
-  provider: "tbd", // informational: which network the live link belongs to
-  liveUrl: "",
+  provider: "maxbounty", // informational: which network the live link belongs to
+  liveUrl:
+    "https://afflat3e1.com/trk/lnk/5535923D-77E9-4F39-9C41-5022BDC14BF0/?o=24547&c=918277&a=770275&k=C3AE52E236648F2DE16BCFE68DBA3F6C&l=36514",
   previewUrl: "https://countrywideconcealed.com/",
   openInNewTab: true,
 

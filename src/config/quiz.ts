@@ -1,102 +1,104 @@
 /**
- * Quiz content. Order matters: the first questions are effortless (pick a
- * region, say why you're interested, describe your experience) so visitors
- * commit before the reflective questions.
+ * Quiz content: the visitor's state, then six questions mirroring the basic
+ * qualification areas of the training partner we link to (Countrywide
+ * Concealed). The questions restate those areas plainly and add no legal
+ * interpretation; they are not a complete list of legal requirements, and the
+ * result never determines whether someone is eligible for a permit.
  *
- * Answer `id`s are stable keys used by analytics and personalization — change
- * labels freely, but keep ids unless you also update `src/lib/personalize.ts`.
- *
- * Nothing here states what any particular state's law requires: rules differ
- * by state and change often, so the copy stays general on purpose.
+ * Answer `id`s are stable keys used by `src/lib/personalize.ts`. Answers to the
+ * six qualification questions are sensitive: they are kept in memory only and
+ * never sent to analytics or ad pixels (see `src/lib/quiz-state.ts` and
+ * `analyticsAnswers`).
  */
+import { stateNames } from "./geo";
 
 export type Answer = {
   id: string;
   label: string;
   /** Short accent shown above the label in grid layouts. */
   badge?: string;
+  /**
+   * The answer may mean a permit eligibility condition isn't met: picking it
+   * opens the "Are you sure?" dialog before it is saved. Any question that has
+   * such an answer is also never stored beyond the page or sent to analytics /
+   * ad pixels (for anyone), so the reason can't leak — see `analyticsAnswers`.
+   */
+  eligibilityCheck?: boolean;
 };
 
 export type Question = {
   id: QuestionId;
   prompt: string;
   helper?: string;
-  layout?: "grid" | "list";
+  /** "state" renders the state picker (with the geolocation suggestion). */
+  layout?: "grid" | "list" | "state";
   answers: Answer[];
 };
 
-export type QuestionId = "region" | "reason" | "experience" | "status" | "obstacle" | "readiness";
+export type QuestionId = "state" | "age" | "mental" | "protective" | "felony" | "drugs" | "discharge";
+
+export const OUTSIDE_US = "outside_us";
+
+const yesNoUnsure: Answer[] = [
+  { id: "yes", label: "Yes", eligibilityCheck: true },
+  { id: "no", label: "No" },
+  { id: "unsure", label: "I'm not sure" },
+];
 
 export const questions: Question[] = [
   {
-    id: "region",
-    prompt: "Where in the U.S. do you live?",
-    helper: "Pick one to get started.",
-    layout: "grid",
+    id: "state",
+    prompt: "Which state do you live in?",
+    helper: "Concealed carry rules are set by each state.",
+    layout: "state",
     answers: [
-      { id: "northeast", badge: "🗽", label: "Northeast" },
-      { id: "southeast", badge: "🌴", label: "Southeast" },
-      { id: "midwest", badge: "🌾", label: "Midwest" },
-      { id: "southwest", badge: "🌵", label: "Southwest" },
-      { id: "west", badge: "🏔️", label: "West / Mountain" },
-      { id: "pacific", badge: "🌊", label: "Pacific Coast" },
+      ...Object.entries(stateNames)
+        .map(([id, label]) => ({ id, label }))
+        .sort((a, b) => a.label.localeCompare(b.label)),
+      { id: OUTSIDE_US, label: "I don't live in the U.S." },
     ],
   },
   {
-    id: "reason",
-    prompt: "What's the main reason you're interested in concealed carry?",
+    id: "age",
+    prompt: "Are you 21 or older?",
     layout: "list",
     answers: [
-      { id: "family", label: "Protecting myself and my family." },
-      { id: "travel", label: "Carrying legally when I travel to other states." },
-      { id: "work", label: "Feeling safer commuting or at work." },
-      { id: "responsibility", label: "Being a prepared, responsible gun owner." },
-      { id: "skills", label: "Building real skills and confidence with my firearm." },
+      { id: "yes", label: "Yes, I'm 21 or older" },
+      { id: "no", label: "No, I'm under 21", eligibilityCheck: true },
     ],
   },
   {
-    id: "experience",
-    prompt: "How would you describe your experience with handguns?",
+    id: "mental",
+    prompt: "Has a court ever declared you mentally incompetent?",
     layout: "list",
-    answers: [
-      { id: "none", label: "I'm brand new — I've never really handled one." },
-      { id: "some", label: "I've been to the range a few times." },
-      { id: "owner", label: "I own a handgun and shoot occasionally." },
-      { id: "experienced", label: "I'm experienced (military, law enforcement, or regular shooter)." },
-    ],
+    answers: yesNoUnsure,
   },
   {
-    id: "status",
-    prompt: "Where are you with your permit right now?",
+    id: "protective",
+    prompt: "Are you currently subject to a protective or restraining order issued by a court?",
     layout: "list",
-    answers: [
-      { id: "researching", label: "Just researching — I don't know where to start." },
-      { id: "know_need", label: "I know I want one, but haven't taken any steps yet." },
-      { id: "need_training", label: "I need to complete the required training." },
-      { id: "renewing", label: "I already have a permit and want to renew or add states." },
-    ],
+    answers: yesNoUnsure,
   },
   {
-    id: "obstacle",
-    prompt: "What's held you back so far?",
+    id: "felony",
+    prompt: "Have you ever been convicted of a felony?",
     layout: "list",
-    answers: [
-      { id: "confusing", label: "The laws and requirements feel confusing." },
-      { id: "time", label: "Finding time for an in-person class." },
-      { id: "legal_worry", label: "Worrying about the legal side if I ever had to use it." },
-      { id: "confidence", label: "I don't feel confident enough with my skills yet." },
-      { id: "cost", label: "I'm not sure what it costs or what's worth paying for." },
-    ],
+    answers: yesNoUnsure,
   },
   {
-    id: "readiness",
-    prompt: "If you found training that fit your schedule, how soon would you start?",
+    id: "drugs",
+    prompt: "Do you use or distribute illegal drugs?",
+    layout: "list",
+    answers: yesNoUnsure,
+  },
+  {
+    id: "discharge",
+    prompt: "Have you received a dishonorable discharge from the U.S. Armed Forces?",
     layout: "list",
     answers: [
-      { id: "now", label: "Right away — I'm ready." },
-      { id: "month", label: "Within the next month." },
-      { id: "soon", label: "Sometime this year." },
-      { id: "exploring", label: "I'm still exploring my options." },
+      { id: "yes", label: "Yes", eligibilityCheck: true },
+      { id: "no", label: "No, or I never served" },
+      { id: "unsure", label: "I'm not sure" },
     ],
   },
 ];
@@ -110,4 +112,21 @@ export function findAnswer(questionId: QuestionId, answerId: string | undefined)
 
 export function renderPrompt(prompt: string): string {
   return prompt;
+}
+
+/** True when a question holds an answer that may signal an eligibility issue. */
+export function isSensitiveQuestion(questionId: QuestionId): boolean {
+  return Boolean(questions.find((q) => q.id === questionId)?.answers.some((a) => a.eligibilityCheck));
+}
+
+/**
+ * Answers safe to send to analytics / ad pixels: sensitive questions are left
+ * out for every visitor, so their absence reveals nothing either.
+ */
+export function analyticsAnswers(answers: QuizAnswers): QuizAnswers {
+  const safe: QuizAnswers = {};
+  for (const [id, value] of Object.entries(answers) as [QuestionId, string][]) {
+    if (!isSensitiveQuestion(id)) safe[id] = value;
+  }
+  return safe;
 }

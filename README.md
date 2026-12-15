@@ -1,6 +1,6 @@
 # CCWPermitPro
 
-Pre-sell web pro ccwpermitpro.com: landing page → 6krokový kvíz → personalizované výsledky → affiliate odkaz (kurz concealed carry).
+Pre-sell web pro ccwpermitpro.com: landing page → 7krokový kvíz (stát + 6 základních podmínek tréninkového programu) → výsledek → affiliate odkaz (online kurz Countrywide Concealed).
 Next.js 16 (App Router, TypeScript, Tailwind 4) exportovaný staticky do `out/` a servírovaný přes Cloudflare Workers static assets.
 Stejná kostra jako [languagesup](https://github.com/gith-vk-ai/languagesup).
 
@@ -10,8 +10,13 @@ Stejná kostra jako [languagesup](https://github.com/gith-vk-ai/languagesup).
 | --- | --- |
 | Affiliate odkaz, sub-ID | `src/config/affiliate.ts` |
 | GTM / GA4 ID, sledované URL parametry, consent banner | `src/config/tracking.ts` |
-| Otázky a odpovědi kvízu | `src/config/quiz.ts` |
-| Texty výsledků (personalizace) | `src/lib/personalize.ts` |
+| Otázky a odpovědi kvízu, příznak `eligibilityCheck` | `src/config/quiz.ts` |
+| Logika výsledku (fit / check / notfit / outside) | `src/lib/personalize.ts` |
+| Texty výsledkové stránky | `src/components/Results.tsx` (`copy`) |
+| Kde se ukládají odpovědi (citlivé jen v paměti) | `src/lib/quiz-state.ts` |
+| Modální okno „Are you sure?“ | `src/components/ConfirmAnswerDialog.tsx` |
+| Geolokace: endpoint `/api/geo` | `worker/index.js` |
+| Geolokace: klient, seznam států | `src/lib/geo.ts`, `src/config/geo.ts` |
 | Kontaktní e-mail, datum právních textů | `src/config/site.ts` |
 | Hlavní stránka | `src/app/page.tsx` |
 | Barvy, gradient hero, dekorace | `src/app/globals.css` (tokeny v `@theme`) |
@@ -40,6 +45,32 @@ Po vložení schváleného affiliate odkazu do `liveUrl` se automaticky použív
 
 ### Obsah
 Texty záměrně neuvádějí konkrétní požadavky jednotlivých států (liší se a mění) a web všude uvádí, že nejde o právní radu.
+
+### Kvíz
+1. **Stát bydliště** – s geolokací „Do you live in Texas?“ (potvrdit / vybrat jiný), jinak výběr ze 50 států + DC, případně „I don't live in the U.S.“.
+2.–7. **Šest základních podmínek tréninkového programu** (podle partnera; na jeho veřejné homepage je nevypisuje): věk 21+, soudní prohlášení
+   duševní nezpůsobilosti, ochranné/omezující soudní opatření, odsouzení za felony, užívání/distribuce nelegálních drog, dishonorable discharge.
+   Otázky jen přeformulovávají podmínky, bez vlastní právní interpretace. Odpovědi Yes / No / I'm not sure (věk Yes / No).
+
+Odpověď s `eligibilityCheck: true` (věk „No“, ostatní „Yes“) nejdřív otevře modální okno „Are you sure?“ – Review / křížek / Esc / klik mimo
+vrátí k otázce s původní odpovědí, Confirm ji uloží. Okno nenapovídá, jakou odpověď zvolit.
+
+Výsledek (`src/lib/personalize.ts`): **fit** (vše splněno) a **check** (aspoň jedno „I'm not sure“) ukazují popis kurzu + affiliate CTA;
+**notfit** (aspoň jedna potvrzená vylučující odpověď) a **outside** (mimo USA) CTA nezobrazují. Výsledek nikdy nezaručuje nárok na povolení.
+
+### Citlivá data
+- Odpovědi na otázky 2–7 jsou jen v paměti stránky (`src/lib/quiz-state.ts`) – nikdy v `sessionStorage`, cookies ani URL; po reloadu zmizí
+  (výsledková stránka pak vrátí návštěvníka na otázku 2, stát zůstane).
+- Do analytiky / reklamních pixelů nejde u otázek 2–7 nic (`analyticsAnswers`, `isSensitiveQuestion` – vynechány pro všechny návštěvníky,
+  takže ani chybějící hodnota nic neprozradí). Výsledek (fit/check/notfit/outside) se neposílá. `QuizCompleted` / `ResultsViewed` nesou jen stát.
+- Affiliate URL žádné odpovědi neobsahuje.
+
+### Geolokace
+`GET /api/geo` ve Workeru vrací `{country, region, regionCode, city}` z `request.cf` (Cloudflare). Bez externích služeb, bez GPS, IP se nečte
+ani neukládá, odpověď má `Cache-Control: private, no-store` a `CDN-Cache-Control: no-store`. Klient (`src/lib/geo.ts`) čeká max. 1,5 s;
+při chybě, pomalé odpovědi, mimo USA nebo neznámém státu se zobrazí běžný výběr státu. Město se zatím nikde nepoužívá.
+Lokálně (`next dev`) endpoint neexistuje → vždy výběr státu. `wrangler dev` vyžaduje `--compatibility-date 2026-10-19`
+(lokální workerd nepodporuje datum z `wrangler.jsonc`).
 
 ### Analytika
 Události: `PageView`, `QuizStart`, `QuizStepViewed`, `QuizAnswered`, `QuizCompleted`, `ResultsViewed`, `OutboundAffiliateClick`.
@@ -77,15 +108,18 @@ Rollback: `npx wrangler rollback`.
 
 Po připojení repozitáře ve Workers Builds bude každý push do `main` = nasazení na živý web (build command v dashboardu může zůstat prázdný).
 
-## Stav projektu (2026-12-14)
+## Stav projektu (2026-12-15)
 
-- **Produkce**: nasazen redesign + bezpečnostní aktualizace (commit `e91fea3`, Cloudflare version `210cb3be-70a9-48b9-9d49-f3848b1eff5c`),
+- **Připraveno lokálně, necommitnuto, čeká na schválení**: geolokace (`/api/geo`, stát + město), modální okno `eligibilityCheck`,
+  nový 7krokový kvíz s výsledky fit/check/notfit/outside, citlivé odpovědi jen v paměti a mimo analytiku, aktualizované texty
+  landing page, About, Privacy Policy a Cookie Policy (Privacy + Cookie: „Last updated“ December 15, 2026).
+- **Produkce** (beze změn výše): nasazen redesign + bezpečnostní aktualizace (commit `e91fea3`, Cloudflare version `210cb3be-70a9-48b9-9d49-f3848b1eff5c`),
   ručně přes `npx wrangler deploy`. Ověřeno: všechny stránky 200, 404 funguje, apex/http → 301 na `https://www.ccwpermitpro.com/`.
 - **Redesign** (commit `62f7bc7`): pouze vizuální změny – obsah, logika kvízu, affiliate odkazy, tracking a consent beze změny.
 - **Next.js 16.4.5** (commit `e91fea3`, z 16.4.1): oprava advisories pro 16.0.0–16.4.4 (GHSA-7qx7-33qx-rqx2, GHSA-f3mh-rxg3-f5g2,
   GHSA-pc58-hwjq-p385, GHSA-rhh4-g77r-r9qj, GHSA-vc7v-qv4w-wrv8, GHSA-mfr8-8qww-v76h, GHSA-vvgp-ww4w-46vf), kvůli kterým build končil
   `SecurityFatalError`. Jen patch, ostatní závislosti beze změny; build už neskončí bezpečnostním stopem. `npm audit --omit=dev`: 0 zranitelností.
 - **Zbývající audit (jen dev nástroje, ne produkční kód)**: wrangler/miniflare/undici/ws, cross-spawn, minimatch, typescript-eslint – neřešeno.
-- **Affiliate partner** nevybrán: `liveUrl` prázdné, CTA vede na `previewUrl` (`https://countrywideconcealed.com/`).
+- **Affiliate** (lokálně, necommitnuto): `liveUrl` = MaxBounty odkaz (offer `o=24547`, beze změny parametrů, sub-ID vypnuté), `provider: "maxbounty"`. Přesměrování ověřeno: MaxBounty → clckme.com → Countrywide Concealed `/{stát}/registration` (registrační formulář; `skip=y` přeskakuje jejich vlastní dotazník). CPV One tracking zatím neimplementován.
 - **Tracking**: `gtmId` v `src/config/tracking.ts` je prázdné → GTM/pixely NewsBreak a Revcontent se zatím nenačítají; `requireConsent: false`.
 - **Nasazování**: Git integrace v Cloudflare stále nepřipojená → po pushi do `main` je nutné `npx wrangler deploy`.

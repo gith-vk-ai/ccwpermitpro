@@ -190,8 +190,9 @@ export default function Home() {
                 what your state expects from permit holders.
               </p>
               <p className="border-l-4 border-royal pl-4 font-semibold text-navy">
-                Take our short quiz to see where you stand — and what a sensible next step could
-                look like for you.
+                Answer seven quick questions to see whether you appear to meet the basic
+                requirements of the training program we work with. Your answers about those
+                requirements stay in your browser.
               </p>
             </div>
             <QuizCta className="md:w-80" />

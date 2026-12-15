@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 
 export default function CookiesPage() {
   return (
-    <InfoPage title="Cookie Policy" updated={site.legalUpdated}>
+    <InfoPage title="Cookie Policy" updated="December 15, 2026">
       <p>
         This Cookie Policy explains how CCWPermitPro.com (&quot;CCWPermitPro,&quot; &quot;we,&quot;
         &quot;us&quot;) uses cookies and similar technologies such as browser storage and tracking
@@ -18,9 +18,10 @@ export default function CookiesPage() {
       </p>
       <h2>Strictly necessary storage</h2>
       <p>
-        Our quiz saves your answers in your browser&apos;s session storage so you can go back and
-        forth between questions and see your results. This data stays in your browser and is
-        cleared when you close the tab.
+        Our quiz saves your state of residence in your browser&apos;s session storage so you can go
+        back and forth between questions. It stays in your browser and is cleared when you close
+        the tab. Answers to the qualification questions are never stored — they exist only in the
+        open page&apos;s memory.
       </p>
       <h2>Analytics and advertising technologies</h2>
       <p>We may use:</p>
@@ -35,8 +36,10 @@ export default function CookiesPage() {
         </li>
       </ul>
       <p>
-        These tools may receive information such as pages viewed, quiz progress and answers, the
-        campaign that brought you here, and when you click through to an external website.
+        These tools may receive information such as pages viewed, quiz progress, your state of
+        residence, the campaign that brought you here, and when you click through to an external
+        website. They never receive your answers to the qualification questions or your quiz
+        result.
       </p>
       <h2>Affiliate tracking</h2>
       <p>

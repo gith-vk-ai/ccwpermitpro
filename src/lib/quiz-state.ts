@@ -1,7 +1,7 @@
-import { questions, type QuestionId, type QuizAnswers } from "@/config/quiz";
+import { isSensitiveQuestion, questions, type QuestionId, type QuizAnswers } from "@/config/quiz";
 import { readJson, remove, writeJson } from "./storage";
 
-const KEY = "cpp_quiz_v1";
+const KEY = "cpp_quiz_v2";
 
 export type QuizState = {
   answers: QuizAnswers;
@@ -9,25 +9,46 @@ export type QuizState = {
   completed: boolean;
 };
 
-const empty: QuizState = { answers: {}, started: false, completed: false };
+/**
+ * Answers to the qualification questions live only in this page's memory:
+ * never in session/local storage, cookies or URLs. They survive client-side
+ * navigation (quiz → results) but disappear on reload or when the tab closes.
+ */
+let sensitiveAnswers: QuizAnswers = {};
+
+function split(answers: QuizAnswers) {
+  const stored: QuizAnswers = {};
+  const memory: QuizAnswers = {};
+  for (const [id, value] of Object.entries(answers) as [QuestionId, string][]) {
+    (isSensitiveQuestion(id) ? memory : stored)[id] = value;
+  }
+  return { stored, memory };
+}
 
 export function loadQuiz(): QuizState {
   const saved = readJson<QuizState>("session", KEY);
-  if (!saved || typeof saved.answers !== "object") return { ...empty, answers: {} };
+  const merged: QuizAnswers = { ...(saved && typeof saved.answers === "object" ? saved.answers : {}), ...sensitiveAnswers };
   // Drop answers whose ids no longer exist in the config.
   const answers: QuizAnswers = {};
   for (const q of questions) {
-    const id = saved.answers[q.id];
+    const id = merged[q.id];
     if (id && q.answers.some((a) => a.id === id)) answers[q.id] = id;
   }
-  return { answers, started: Boolean(saved.started), completed: Boolean(saved.completed) && isComplete(answers) };
+  return {
+    answers,
+    started: Boolean(saved?.started),
+    completed: Boolean(saved?.completed) && isComplete(answers),
+  };
 }
 
 export function saveQuiz(state: QuizState): void {
-  writeJson("session", KEY, state);
+  const { stored, memory } = split(state.answers);
+  sensitiveAnswers = memory;
+  writeJson("session", KEY, { ...state, answers: stored });
 }
 
 export function resetQuiz(): void {
+  sensitiveAnswers = {};
   remove("session", KEY);
 }
 

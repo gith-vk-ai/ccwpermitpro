@@ -22,16 +22,23 @@ export default function AboutPage() {
       </p>
       <h2>What we do</h2>
       <p>
-        Our short quiz helps you reflect on where you are in the process and what might be holding
-        you back. At the end, you can choose to explore an external concealed carry training
-        program and decide for yourself whether it fits your needs.
+        Our short quiz asks for your state and then compares your answers with the basic
+        requirements of the training program we work with: age, court rulings on mental
+        competency, protective or restraining orders, felony convictions, illegal drug use or
+        distribution, and dishonorable military discharge. If you appear to meet them, you can
+        choose to explore that external program — an online firearm safety course that ends with a
+        certificate of completion, not a permit — and decide for yourself whether it fits your
+        needs.
       </p>
       <h2>What we don&apos;t do</h2>
       <ul>
         <li>We don&apos;t give legal advice. Laws differ by state and change over time — always check your state&apos;s official sources or consult a licensed attorney.</li>
         <li>We don&apos;t issue permits, sell firearms, or sell training courses ourselves.</li>
         <li>We don&apos;t guarantee that any course will be accepted for your state&apos;s permit.</li>
-        <li>Our quiz is a reflection tool, not an assessment of your eligibility.</li>
+        <li>
+          Our quiz is not a complete list of legal requirements and does not determine whether you
+          are eligible for a permit — only your state&apos;s issuing authority can.
+        </li>
       </ul>
       <h2>Who this site is for</h2>
       <p>This website is intended for adults 18 and older in the United States.</p>
