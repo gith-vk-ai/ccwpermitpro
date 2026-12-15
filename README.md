@@ -143,15 +143,16 @@ Po připojení repozitáře ve Workers Builds bude každý push do `main` = nasa
 
 ## Stav projektu (2026-12-15)
 
-- **Produkce**: commit `ce4edea` (revize textů), Cloudflare version `1035c30a-cd7c-4795-af94-36a7c97a1c6f`, nasazeno ručně
-  přes `npx wrangler deploy` 2026-12-15 09:21 UTC (předchozí verze `b054a1b3-dfcc-4e2f-b8fe-3cdead6e9c4e`, commit `6433a97`).
+- **Produkce**: commit `651e4d0` (neutrální notfit bez CTA + dokumentace kritérií), Cloudflare version
+  `1cd3afb1-a41f-4605-89e3-eb4c4d74a299`, nasazeno ručně přes `npx wrangler deploy` 2026-12-15 (předchozí verze `1035c30a`, commit `ce4edea`).
   Před nasazením: `main` = `origin/main`, čistý build (`rm -rf .next out`), 0 iCloud duplikátů v `out/`. Ověřeno na https://www.ccwpermitpro.com/:
-  - všechny stránky 200, 404 funguje, apex/http → 301 na `https://www.ccwpermitpro.com/`; OG obrázek s novým mikrotextem;
-  - `/api/geo` s `Cache-Control: private, no-store` a `CDN-Cache-Control: no-store`, POST → 405;
-  - nové texty na webu, „18+ only“ už nikde v mikrotextu;
-  - kvíz v prohlížeči (desktop + mobil): varianty fit / check / notfit / outside, modální okno „Just to confirm“ („Go back“ vrátí
-    k otázce bez uložení odpovědi, „Keep my answer“ uloží), `sessionStorage` obsahuje jen stát (+ atribuci), `localStorage` a cookies
-    prázdné, CTA (fit/check) vede byte po bytu na MaxBounty odkaz, notfit/outside CTA nemají, žádné JS chyby.
+  - všechny stránky 200, 404 funguje, apex/http → 301 na `https://www.ccwpermitpro.com/`;
+  - `/api/geo` s `Cache-Control: private, no-store` a `CDN-Cache-Control: no-store`, POST → 405; geolokační návrh státu funguje;
+  - kvíz v prohlížeči (desktop + mobil): fit / check s affiliate CTA (byte po bytu MaxBounty odkaz), notfit („Additional Information
+    Needed“) a outside bez CTA a bez odkazů, žádné JS chyby;
+  - modální okno nelze obejít: Esc / klik mimo / křížek / „Go back“ odpověď neuloží, číselné klávesy jsou při otevřeném okně ignorované,
+    `?q=` v URL nepřeskočí otázky, přímý vstup na `/results/` vrátí do kvízu; teprve „Keep my answer“ odpověď uloží;
+  - po reloadu výsledků citlivé odpovědi zmizí (návrat na otázku 2), `sessionStorage` obsahuje jen stát (+ atribuci).
 - **Kvíz** (commit `6433a97`): stát + 6 kvalifikačních otázek partnera, výsledky fit/check/notfit/outside, citlivé odpovědi jen v paměti
   a mimo analytiku; texty landing page, About, Privacy a Cookie Policy aktualizované (Privacy + Cookie „Last updated“ December 15, 2026).
 - **Affiliate**: `liveUrl` = MaxBounty odkaz (offer `o=24547`, parametry beze změny, sub-ID vypnuté), `provider: "maxbounty"`.
