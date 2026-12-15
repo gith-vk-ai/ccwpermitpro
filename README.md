@@ -110,16 +110,21 @@ Po připojení repozitáře ve Workers Builds bude každý push do `main` = nasa
 
 ## Stav projektu (2026-12-15)
 
-- **Připraveno lokálně, necommitnuto, čeká na schválení**: geolokace (`/api/geo`, stát + město), modální okno `eligibilityCheck`,
-  nový 7krokový kvíz s výsledky fit/check/notfit/outside, citlivé odpovědi jen v paměti a mimo analytiku, aktualizované texty
-  landing page, About, Privacy Policy a Cookie Policy (Privacy + Cookie: „Last updated“ December 15, 2026).
-- **Produkce** (beze změn výše): nasazen redesign + bezpečnostní aktualizace (commit `e91fea3`, Cloudflare version `210cb3be-70a9-48b9-9d49-f3848b1eff5c`),
-  ručně přes `npx wrangler deploy`. Ověřeno: všechny stránky 200, 404 funguje, apex/http → 301 na `https://www.ccwpermitpro.com/`.
+- **Produkce**: commit `6433a97`, Cloudflare version `b054a1b3-dfcc-4e2f-b8fe-3cdead6e9c4e`, nasazeno ručně přes `npx wrangler deploy`.
+  Ověřeno na https://www.ccwpermitpro.com/:
+  - všechny stránky 200, 404 funguje, apex/http → 301 na `https://www.ccwpermitpro.com/`;
+  - `/api/geo` vrací country/state/city z Cloudflare s `Cache-Control: private, no-store` a `CDN-Cache-Control: no-store`, POST → 405;
+  - kvíz v prohlížeči: stát předvyplněný z geolokace, varianty fit / notfit / outside, modální okno (Review vrátí k otázce, Confirm uloží),
+    `sessionStorage` obsahuje jen stát, CTA (fit/check) vede přesně na MaxBounty odkaz, notfit/outside CTA nemají.
+- **Kvíz** (commit `6433a97`): stát + 6 kvalifikačních otázek partnera, výsledky fit/check/notfit/outside, citlivé odpovědi jen v paměti
+  a mimo analytiku; texty landing page, About, Privacy a Cookie Policy aktualizované (Privacy + Cookie „Last updated“ December 15, 2026).
+- **Affiliate**: `liveUrl` = MaxBounty odkaz (offer `o=24547`, parametry beze změny, sub-ID vypnuté), `provider: "maxbounty"`.
+  Přesměrování: MaxBounty → clckme.com → Countrywide Concealed `/{stát}/registration` (registrační formulář; `skip=y` přeskakuje
+  jejich vlastní dotazník – kvalifikační kontrola je tak jen v našem kvízu).
+- **Tracking**: `gtmId` prázdné → GTM, pixely NewsBreak/Revcontent ani CPV One se nenačítají (zatím záměrně neimplementováno).
 - **Redesign** (commit `62f7bc7`): pouze vizuální změny – obsah, logika kvízu, affiliate odkazy, tracking a consent beze změny.
 - **Next.js 16.4.5** (commit `e91fea3`, z 16.4.1): oprava advisories pro 16.0.0–16.4.4 (GHSA-7qx7-33qx-rqx2, GHSA-f3mh-rxg3-f5g2,
   GHSA-pc58-hwjq-p385, GHSA-rhh4-g77r-r9qj, GHSA-vc7v-qv4w-wrv8, GHSA-mfr8-8qww-v76h, GHSA-vvgp-ww4w-46vf), kvůli kterým build končil
   `SecurityFatalError`. Jen patch, ostatní závislosti beze změny; build už neskončí bezpečnostním stopem. `npm audit --omit=dev`: 0 zranitelností.
 - **Zbývající audit (jen dev nástroje, ne produkční kód)**: wrangler/miniflare/undici/ws, cross-spawn, minimatch, typescript-eslint – neřešeno.
-- **Affiliate** (lokálně, necommitnuto): `liveUrl` = MaxBounty odkaz (offer `o=24547`, beze změny parametrů, sub-ID vypnuté), `provider: "maxbounty"`. Přesměrování ověřeno: MaxBounty → clckme.com → Countrywide Concealed `/{stát}/registration` (registrační formulář; `skip=y` přeskakuje jejich vlastní dotazník). CPV One tracking zatím neimplementován.
-- **Tracking**: `gtmId` v `src/config/tracking.ts` je prázdné → GTM/pixely NewsBreak a Revcontent se zatím nenačítají; `requireConsent: false`.
 - **Nasazování**: Git integrace v Cloudflare stále nepřipojená → po pushi do `main` je nutné `npx wrangler deploy`.
