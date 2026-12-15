@@ -120,12 +120,15 @@ Po připojení repozitáře ve Workers Builds bude každý push do `main` = nasa
 
 ## Stav projektu (2026-12-15)
 
-- **Produkce**: commit `6433a97`, Cloudflare version `b054a1b3-dfcc-4e2f-b8fe-3cdead6e9c4e`, nasazeno ručně přes `npx wrangler deploy`.
-  Ověřeno na https://www.ccwpermitpro.com/:
-  - všechny stránky 200, 404 funguje, apex/http → 301 na `https://www.ccwpermitpro.com/`;
-  - `/api/geo` vrací country/state/city z Cloudflare s `Cache-Control: private, no-store` a `CDN-Cache-Control: no-store`, POST → 405;
-  - kvíz v prohlížeči: stát předvyplněný z geolokace, varianty fit / notfit / outside, modální okno (Review vrátí k otázce, Confirm uloží),
-    `sessionStorage` obsahuje jen stát, CTA (fit/check) vede přesně na MaxBounty odkaz, notfit/outside CTA nemají.
+- **Produkce**: commit `ce4edea` (revize textů), Cloudflare version `1035c30a-cd7c-4795-af94-36a7c97a1c6f`, nasazeno ručně
+  přes `npx wrangler deploy` 2026-12-15 09:21 UTC (předchozí verze `b054a1b3-dfcc-4e2f-b8fe-3cdead6e9c4e`, commit `6433a97`).
+  Před nasazením: `main` = `origin/main`, čistý build (`rm -rf .next out`), 0 iCloud duplikátů v `out/`. Ověřeno na https://www.ccwpermitpro.com/:
+  - všechny stránky 200, 404 funguje, apex/http → 301 na `https://www.ccwpermitpro.com/`; OG obrázek s novým mikrotextem;
+  - `/api/geo` s `Cache-Control: private, no-store` a `CDN-Cache-Control: no-store`, POST → 405;
+  - nové texty na webu, „18+ only“ už nikde v mikrotextu;
+  - kvíz v prohlížeči (desktop + mobil): varianty fit / check / notfit / outside, modální okno „Just to confirm“ („Go back“ vrátí
+    k otázce bez uložení odpovědi, „Keep my answer“ uloží), `sessionStorage` obsahuje jen stát (+ atribuci), `localStorage` a cookies
+    prázdné, CTA (fit/check) vede byte po bytu na MaxBounty odkaz, notfit/outside CTA nemají, žádné JS chyby.
 - **Kvíz** (commit `6433a97`): stát + 6 kvalifikačních otázek partnera, výsledky fit/check/notfit/outside, citlivé odpovědi jen v paměti
   a mimo analytiku; texty landing page, About, Privacy a Cookie Policy aktualizované (Privacy + Cookie „Last updated“ December 15, 2026).
 - **Affiliate**: `liveUrl` = MaxBounty odkaz (offer `o=24547`, parametry beze změny, sub-ID vypnuté), `provider: "maxbounty"`.
@@ -137,10 +140,10 @@ Po připojení repozitáře ve Workers Builds bude každý push do `main` = nasa
   GHSA-pc58-hwjq-p385, GHSA-rhh4-g77r-r9qj, GHSA-vc7v-qv4w-wrv8, GHSA-mfr8-8qww-v76h, GHSA-vvgp-ww4w-46vf), kvůli kterým build končil
   `SecurityFatalError`. Jen patch, ostatní závislosti beze změny; build už neskončí bezpečnostním stopem. `npm audit --omit=dev`: 0 zranitelností.
 - **Zbývající audit (jen dev nástroje, ne produkční kód)**: wrangler/miniflare/undici/ws, cross-spawn, minimatch, typescript-eslint – neřešeno.
-- **Revize textů (2026-12-15, v `main`, ZATÍM NENASAZENO)**: jazyková revize landing page, kvízu, modálního okna, výsledků, About, Contact
+- **Revize textů (2026-12-15, commit `ce4edea`, NASAZENO – verze `1035c30a`)**: jazyková revize landing page, kvízu, modálního okna, výsledků, About, Contact
   a OG obrázku; odstraněno „18+ only“ z mikrotextu (landing + OG), 18+ zůstává v About a Privacy, věková otázka kvízu 21+ (požadavek programu).
   Logika, kritéria, tracking a affiliate odkazy beze změny (ověřeno porovnáním všech 1 458 kombinací odpovědí s předchozí verzí a průchodem
-  fit / check / notfit / outside v prohlížeči na desktopu i mobilu). **Produkce stále běží se starými texty (`6433a97`) až do `wrangler deploy`.**
+  fit / check / notfit / outside v prohlížeči na desktopu i mobilu).
 - **iCloud duplikáty**: `~/Desktop` je synchronizovaný přes iCloud, který vytváří konfliktní kopie „… 2“, „… 3“ (i v `.git`, `.next`, `out/`).
   Před `wrangler deploy` vždy ověřit `find out -name "* [0-9]*"` (musí být prázdné – `out/` se nahrává celé), případně `rm -rf .next out`
   a nový build. 2026-12-15 odstraněny `.git/index 2` a neplatný ref `refs/remotes/origin/main 2` (blokoval `git fetch`); `git fsck` čistý.
