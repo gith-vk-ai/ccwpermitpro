@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { analyticsAnswers } from "@/config/quiz";
@@ -90,21 +91,27 @@ export function Results() {
         <section className="on-dark bg-hero relative isolate mt-8 animate-rise overflow-hidden rounded-2xl p-6 text-white shadow-lift [animation-delay:120ms] sm:p-8">
           <StarField className="pointer-events-none absolute inset-0 -z-10 h-full w-full opacity-[0.08]" />
           <div className="stripe-rule mb-4" aria-hidden="true" />
-          <h2 className="text-balance text-2xl font-extrabold tracking-tight sm:text-3xl">Your next step</h2>
-          <p className="mt-3 leading-relaxed text-white/80">
-            Concealed carry laws and requirements vary from state to state. Countrywide Concealed&apos;s program
-            starts with a short instructional video you can watch for free.
+          <h2 className="text-balance text-2xl font-extrabold tracking-tight sm:text-3xl">Discover Your Next Step</h2>
+          <p className="mt-3 text-[18px] leading-relaxed text-white/80">
+            Ready to take the next step toward your concealed carry permit?
           </p>
-          <p className="mt-3 leading-relaxed text-white/80">
-            Complete the program and you&apos;ll receive a training certificate, plus guidance on your next steps.
-            The certificate isn&apos;t a carry permit — that&apos;s a separate application to your state.
+          <p className="mt-3 text-[18px] leading-relaxed text-white/80">
+            Discover how Countrywide Concealed&apos;s online training program works, what you need to get started,
+            and how it can help you move forward with your concealed carry permit application.
           </p>
-          <div className="mt-6">
-            <AffiliateCta placement="results" tone="dark" />
+          <p className="mt-3 text-[18px] leading-relaxed text-white/80">It all starts with a free video.</p>
+          <div className="mt-6 text-center">
+            <AffiliateCta placement="results" />
           </div>
-          <p className="mt-4 text-xs text-white/65">
-            You&apos;ll continue to Countrywide Concealed, an independent website.
-          </p>
+          <div className="mt-4 space-y-1 text-center text-[11px] font-normal leading-relaxed text-[#b8bec8]">
+            <p>
+              We may earn a commission at no extra cost to you.{" "}
+              <Link href="/affiliate-disclosure/" className="whitespace-nowrap underline underline-offset-2 hover:text-white">
+                Learn more.
+              </Link>
+            </p>
+            <p>You&apos;ll continue to Countrywide Concealed&apos;s website.</p>
+          </div>
         </section>
       )}
 

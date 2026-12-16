@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useState } from "react";
 import { affiliate, isAffiliateLive } from "@/config/affiliate";
 import { track } from "@/lib/analytics";
@@ -15,13 +14,10 @@ export const ctaVariants = {
 export function AffiliateCta({
   variant = "a",
   placement,
-  tone = "light",
 }: {
   variant?: keyof typeof ctaVariants;
   placement: string;
-  tone?: "light" | "dark";
 }) {
-  const subtle = tone === "dark" ? "text-white/60" : "text-muted";
   // Built after mount so the sub-ID can include the visitor's campaign data.
   const [href, setHref] = useState<string>(isAffiliateLive() ? affiliate.liveUrl : affiliate.previewUrl);
   useEffect(() => {
@@ -51,13 +47,6 @@ export function AffiliateCta({
         </svg>
         {affiliate.openInNewTab && <span className="sr-only">(opens in a new tab)</span>}
       </a>
-      <p className={`mt-3 text-xs leading-relaxed ${subtle}`}>
-        Disclosure: We may earn a commission if you buy through this link, at no extra cost to
-        you.{" "}
-        <Link href="/affiliate-disclosure/" className="underline underline-offset-2">
-          Learn more
-        </Link>
-      </p>
     </div>
   );
 }
