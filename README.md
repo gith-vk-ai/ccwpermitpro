@@ -141,18 +141,23 @@ Rollback: `npx wrangler rollback`.
 
 Po připojení repozitáře ve Workers Builds bude každý push do `main` = nasazení na živý web (build command v dashboardu může zůstat prázdný).
 
-## Stav projektu (2026-12-15)
+## Stav projektu (2026-12-17)
 
-- **Produkce**: commit `651e4d0` (neutrální notfit bez CTA + dokumentace kritérií), Cloudflare version
-  `1cd3afb1-a41f-4605-89e3-eb4c4d74a299`, nasazeno ručně přes `npx wrangler deploy` 2026-12-15 (předchozí verze `1035c30a`, commit `ce4edea`).
-  Před nasazením: `main` = `origin/main`, čistý build (`rm -rf .next out`), 0 iCloud duplikátů v `out/`. Ověřeno na https://www.ccwpermitpro.com/:
-  - všechny stránky 200, 404 funguje, apex/http → 301 na `https://www.ccwpermitpro.com/`;
-  - `/api/geo` s `Cache-Control: private, no-store` a `CDN-Cache-Control: no-store`, POST → 405; geolokační návrh státu funguje;
-  - kvíz v prohlížeči (desktop + mobil): fit / check s affiliate CTA (byte po bytu MaxBounty odkaz), notfit („Additional Information
-    Needed“) a outside bez CTA a bez odkazů, žádné JS chyby;
-  - modální okno nelze obejít: Esc / klik mimo / křížek / „Go back“ odpověď neuloží, číselné klávesy jsou při otevřeném okně ignorované,
-    `?q=` v URL nepřeskočí otázky, přímý vstup na `/results/` vrátí do kvízu; teprve „Keep my answer“ odpověď uloží;
-  - po reloadu výsledků citlivé odpovědi zmizí (návrat na otázku 2), `sessionStorage` obsahuje jen stát (+ atribuci).
+- **Produkce**: commit `bfdd84e` (nová presell textace výsledků + zkrácená disclosure pod CTA), Cloudflare version
+  `1e845486-2433-41bc-8c62-d1bd933050bb`, nasazeno ručně přes `npx wrangler deploy` 2026-12-17 (předchozí verze `1cd3afb1`, commit `651e4d0`).
+  Před nasazením: `main` = `origin/main`, čistý build (`rm -rf .next out`), tsc + lint bez chyb, 0 iCloud duplikátů v `out/`.
+  Ověřeno na https://www.ccwpermitpro.com/ (desktop 1280 px + mobil 375 px):
+  - `/`, `/quiz/`, `/results/`, `/affiliate-disclosure/`, `/about/`, `/privacy/` a `/api/geo` → 200;
+  - fit / check: sekce „Discover Your Next Step“, CTA „See How It Works“ = MaxBounty odkaz byte po bytu, `rel="sponsored noopener"`,
+    `target="_blank"`, klik otevře přesně tento odkaz (v testu zablokováno, aby nevznikl falešný klik); „Learn more.“ vede na `/affiliate-disclosure/`;
+  - notfit („Additional Information Needed“) bez CTA a bez odkazů;
+  - tracking beze změny: žádné požadavky mimo `www.ccwpermitpro.com`, `dataLayer` nevzniká (gtmId prázdné), žádné JS chyby.
+- **Výsledky – presell (2026-12-17, commit `bfdd84e`)**: sekce „Your next step“ nahrazena textem „Discover Your Next Step“ (příprava
+  na podání žádosti o permit, „It all starts with a free video.“), hlavní text 18 px; věta „certificate isn't a carry permit“ odstraněna.
+  Pod CTA (odstup 16 px, 11 px, na střed, neutrální šedá `#b8bec8` na navy, bez tučného písma/rámečků/ikon): „We may earn a commission
+  at no extra cost to you. Learn more.“ + „You'll continue to Countrywide Concealed's website.“ CTA na desktopu vycentrované (schváleno).
+  Disclosure přesunuta z `AffiliateCta` do `Results` (komponenta se používá jen tam; prop `tone` odstraněn). Kvízová logika, výsledkové
+  stavy, affiliate URL, sestavování odkazu, tracking a consent beze změny.
 - **Kvíz** (commit `6433a97`): stát + 6 kvalifikačních otázek partnera, výsledky fit/check/notfit/outside, citlivé odpovědi jen v paměti
   a mimo analytiku; texty landing page, About, Privacy a Cookie Policy aktualizované (Privacy + Cookie „Last updated“ December 15, 2026).
 - **Affiliate**: `liveUrl` = MaxBounty odkaz (offer `o=24547`, parametry beze změny, sub-ID vypnuté), `provider: "maxbounty"`.
