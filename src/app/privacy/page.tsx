@@ -62,10 +62,17 @@ export default function PrivacyPage() {
       <p>
         If you arrive through one of our ads, the ad link first passes through our click-tracking
         service, CPV One, at go.ccwpermitpro.com, before you reach our site. CPV One records that ad
-        click, including your IP address, browser and device information (such as browser type,
-        operating system, and device model), the ad and campaign that brought you here, and the
-        advertising network&apos;s click reference. It also sets a cookie with a random click
-        reference on ccwpermitpro.com.
+        click, including your approximate geographic location (such as country, region, and city),
+        device and browser information (such as device type and model, operating system, browser,
+        and browser language), your internet service provider, your screen resolution, the source
+        of your visit (the ad, campaign, and referring page), and the advertising network&apos;s
+        click reference. It also sets a cookie with a random click reference on ccwpermitpro.com.
+      </p>
+      <p>
+        Like any web server, CPV One necessarily processes your IP address to handle each request,
+        for example to determine your approximate location and internet service provider. Our CPV
+        One campaign is set not to store IP addresses, so your IP address is not saved with the
+        click record.
       </p>
       <p>
         While you are on our site, CPV One&apos;s script may record your screen size, whether you

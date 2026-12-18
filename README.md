@@ -66,6 +66,7 @@ Tok: reklama NewsBreak → Campaign URL `go.ccwpermitpro.com/base.php?c=40&key=�
   odkaz byte po bytu – organický provoz se v CPV One neeviduje. Cíl CTA se vyhodnotí po načtení a znovu při kliku.
 - `landing.js` posílá jen `addesk.php` (rozlišení obrazovky, po 1 s), `adeng.php` (engagement, po 5 s) a `adtime.php` (čas na stránce,
   se SubID). `checkdirect` (evidence přímých návštěv) se nevolá. Žádné odpovědi kvízu ani výsledek.
+- Nastavení kampaně 40: Data Options = All Capture Options, Capture IP Addresses = OFF (musí odpovídat Privacy Policy).
 - Vracející se návštěvník s platnou cookie (≤ 30 dní) se standardně připíše původnímu kliku (schváleno 2026-12-18).
 - Vypnutí: `tracking.cpvOne.enabled = false`.
 - Ověřeno 2026-12-18: 1 testovací klik přes Campaign URL (makra `TEST…`, `clickid=TEST_NOCONV_1`), `base2.php` voláno s touto cookie
@@ -180,8 +181,10 @@ Po připojení repozitáře ve Workers Builds bude každý push do `main` = nasa
   nová sekce „Ad click tracking (CPV One)“ – záznam reklamního kliku (IP, prohlížeč/zařízení, reklama a kampaň, click reference sítě),
   cookies, data ze skriptu (rozlišení, engagement, čas), S2S předání dokončeného nákupu a hodnoty provize do NewsBreak, odpovědi
   na kvalifikační otázky ani výsledek se nepředávají (do CPV One žádná odpověď), GPC blokuje skript i průchod CTA přes CPV One, ale ne
-  záznam prvotního kliku. Popis dat vychází z ověřeného chování (hlavičky `base.php` vč. `Accept-CH`, `landing.js`); **nastavení
-  Data Options v panelu CPV One ověřeno nebylo** (bez přístupu do panelu) – před nasazením porovnat. Texty kvízu/výsledků,
+  záznam prvotního kliku. Popis dat odpovídá nastavení kampaně 40 v CPV One (ověřil uživatel 2026-12-18): **Data Options: All
+  Capture Options**, **Capture IP Addresses: OFF** → Privacy uvádí geografické údaje, zařízení a prohlížeč, ISP, rozlišení
+  displeje, zdroj návštěvy a jazyk prohlížeče; IP adresa se technicky zpracuje při každém požadavku, ale v kampani se neukládá.
+  Při změně Data Options v CPV One je nutné upravit Privacy Policy. Texty kvízu/výsledků,
   design a kvalifikační logika beze změny.
   Testy: čistý build, `tsc`, lint OK, 0 iCloud duplikátů; E2E (Playwright, lokální `out/`, síť zachycená) 54/54 – bez cookie /
   s UTM newsbreak bez cookie → přímý odkaz, žádný požadavek na `go.`; s cookie fit/check → `landing.js` + CTA `base2.php`; notfit bez CTA;
