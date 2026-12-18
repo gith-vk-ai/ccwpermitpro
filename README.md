@@ -9,7 +9,10 @@ Stejná kostra jako [languagesup](https://github.com/gith-vk-ai/languagesup).
 | Co | Soubor |
 | --- | --- |
 | Affiliate odkaz, sub-ID | `src/config/affiliate.ts` |
-| GTM / GA4 ID, sledované URL parametry, consent banner | `src/config/tracking.ts` |
+| GTM / GA4 ID, sledované URL parametry, consent banner, CPV One (`cpvOne`) | `src/config/tracking.ts` |
+| CPV One: čtení cookie `cpvlabsubid`, načtení `landing.js` | `src/lib/cpvone.ts` |
+| GPC + souhlas (společné pro analytiku i CPV One) | `src/lib/privacy.ts` |
+| Volba cíle CTA (CPV One / přímý affiliate odkaz) | `src/lib/outbound.ts` |
 | Otázky a odpovědi kvízu, příznak `eligibilityCheck` | `src/config/quiz.ts` |
 | Logika výsledku (fit / check / notfit / outside) | `src/lib/personalize.ts` |
 | Texty výsledkové stránky | `src/components/Results.tsx` (`copy`) |
@@ -42,6 +45,32 @@ Záměrně bez vládních pečetí/odznaků, militaristických prvků a vyobraze
 Dokud je `liveUrl` prázdné, CTA vede na neaffiliate `previewUrl` (teď `https://countrywideconcealed.com/`, prostý odkaz bez affiliate ID).
 Po vložení schváleného affiliate odkazu do `liveUrl` se automaticky používá ten.
 `NEXT_PUBLIC_AFFILIATE_MODE=preview` vynutí preview i při vyplněném `liveUrl`.
+
+### CPV One (click tracker, od 2026-12-18 – lokálně, zatím NENASAZENO)
+Kampaň **40** „USA - NewsBreak - CCWPermitPro“, traffic source NewsBreak, typ Landing Page, LP **1** = `https://www.ccwpermitpro.com/`,
+offer **1001** (MaxBounty, payout 85 USD, „Country Wide Carry - Concealed - Skipth Path2“), tracking doména `https://go.ccwpermitpro.com/`
+(CNAME `cli-1872.clprdr.com`).
+
+Tok: reklama NewsBreak → Campaign URL `go.ccwpermitpro.com/base.php?c=40&key=…&clickid=__CALLBACK_PARAM__&…` → 302 na
+`https://www.ccwpermitpro.com/?engsec=5&clcsr=1` → kvíz → výsledek fit/check → CTA `go.ccwpermitpro.com/base2.php` → 302 na offer URL
+`…&l=36514&s2={!subid!}` (MaxBounty) → S2S postback MaxBounty → CPV One → NewsBreak.
+
+- **Interní SubID CPV One** (např. `t12dyr1n_40_6931`) je jen v cookie `cpvlabsubid`, kterou nastaví `base.php`; do MaxBounty jde jako `s2`.
+  **Externí click ID NewsBreak** (`clickid=__CALLBACK_PARAM__`) zůstává v CPV One – web s ním nepracuje.
+- Cookie (ověřeno testovacím klikem 2026-12-18): `cpvlabsubid`, `cpvlabclick`, `cpvlablevel`; `Domain=.ccwpermitpro.com`, `Secure`,
+  `SameSite=None`, **bez HttpOnly** (čitelná na www), `Max-Age=2592000` (30 dní); navíc host-only `PHPSESSID` na `go.`.
+  SubID se do URL landing page nepředává.
+- Web (`src/lib/cpvone.ts`): když je cookie `cpvlabsubid` neprázdná **a** to dovolí soukromí (žádné GPC; při `requireConsent` souhlas),
+  vloží oficiální kód CPV One (`window.clpconfig = {clroot, engsec: "5", clcsr: "1"}` + `go.ccwpermitpro.com/landing.js`) a CTA vede na
+  `base2.php`. Jinak (organický provoz, Revcontent, GPC) se skript nenačte, na `go.` nejde žádný požadavek a CTA zůstává přímý MaxBounty
+  odkaz byte po bytu – organický provoz se v CPV One neeviduje. Cíl CTA se vyhodnotí po načtení a znovu při kliku.
+- `landing.js` posílá jen `addesk.php` (rozlišení obrazovky, po 1 s), `adeng.php` (engagement, po 5 s) a `adtime.php` (čas na stránce,
+  se SubID). `checkdirect` (evidence přímých návštěv) se nevolá. Žádné odpovědi kvízu ani výsledek.
+- Vracející se návštěvník s platnou cookie (≤ 30 dní) se standardně připíše původnímu kliku (schváleno 2026-12-18).
+- Vypnutí: `tracking.cpvOne.enabled = false`.
+- Ověřeno 2026-12-18: 1 testovací klik přes Campaign URL (makra `TEST…`, `clickid=TEST_NOCONV_1`), `base2.php` voláno s touto cookie
+  **bez** následování přesměrování → `Location` = offer URL + `&s2=t12dyr1n_40_6931`; MaxBounty nebyl kontaktován, žádná konverze.
+  **S2S postbacky zatím neotestované.**
 
 ### Obsah
 Texty záměrně neuvádějí konkrétní požadavky jednotlivých států (liší se a mění) a web všude uvádí, že nejde o právní radu.
@@ -108,6 +137,7 @@ Lokálně (`next dev`) endpoint neexistuje → vždy výběr státu. `wrangler d
 ### Analytika
 Události: `PageView`, `QuizStart`, `QuizStepViewed`, `QuizAnswered`, `QuizCompleted`, `ResultsViewed`, `OutboundAffiliateClick`.
 Každá nese zachycené UTM / `campaign_id` / `ad_id` / `click_id` / Revcontent `boost_id`, `widget_id`, `content_id`, `rc_uuid` z první návštěvy v session.
+`OutboundAffiliateClick` nese navíc `destination` (`cpvone` / `direct` / `preview`), nikdy SubID.
 
 ### Zdroje provozu: NewsBreak + Revcontent (native)
 Pixely obou sítí se vkládají jako tagy v **Google Tag Manageru** (`gtmId` v `src/config/tracking.ts`), spouštěné událostmi z `dataLayer`
@@ -116,7 +146,8 @@ Pixely obou sítí se vkládají jako tagy v **Google Tag Manageru** (`gtmId` v 
 Příklad cílové URL v Revcontent:
 `https://ccwpermitpro.com/?utm_source=revcontent&utm_campaign={boost_id}&boost_id={boost_id}&widget_id={widget_id}&content_id={content_id}&rc_uuid={uuid}`
 
-U NewsBreak použij `utm_source=newsbreak` a makra z NewsBreak Ad Manageru namapuj na `campaign_id`, `ad_id`, `click_id`.
+U NewsBreak se jako cílová URL reklamy používá **Campaign URL z CPV One** (kampaň 40, viz sekce CPV One) – makra NewsBreak
+(`__CALLBACK_PARAM__` apod.) zpracovává CPV One, ne web. Konverze jdou do NewsBreak S2S postbackem přes CPV One.
 
 ## Vývoj
 
@@ -141,7 +172,20 @@ Rollback: `npx wrangler rollback`.
 
 Po připojení repozitáře ve Workers Builds bude každý push do `main` = nasazení na živý web (build command v dashboardu může zůstat prázdný).
 
-## Stav projektu (2026-12-17)
+## Stav projektu (2026-12-18)
+
+- **CPV One (2026-12-18, lokálně, NECOMMITNUTO, NENASAZENO)**: integrace podle sekce CPV One. Změněno `src/config/tracking.ts`,
+  `src/lib/analytics.ts`, `src/lib/outbound.ts`, `src/components/AffiliateCta.tsx`, `src/components/AnalyticsProvider.tsx`; nové
+  `src/lib/cpvone.ts`, `src/lib/privacy.ts`. Privacy + Cookie Policy (schváleno 2026-12-18, „Last updated“ December 18, 2026):
+  nová sekce „Ad click tracking (CPV One)“ – záznam reklamního kliku (IP, prohlížeč/zařízení, reklama a kampaň, click reference sítě),
+  cookies, data ze skriptu (rozlišení, engagement, čas), S2S předání dokončeného nákupu a hodnoty provize do NewsBreak, odpovědi
+  na kvalifikační otázky ani výsledek se nepředávají (do CPV One žádná odpověď), GPC blokuje skript i průchod CTA přes CPV One, ale ne
+  záznam prvotního kliku. Popis dat vychází z ověřeného chování (hlavičky `base.php` vč. `Accept-CH`, `landing.js`); **nastavení
+  Data Options v panelu CPV One ověřeno nebylo** (bez přístupu do panelu) – před nasazením porovnat. Texty kvízu/výsledků,
+  design a kvalifikační logika beze změny.
+  Testy: čistý build, `tsc`, lint OK, 0 iCloud duplikátů; E2E (Playwright, lokální `out/`, síť zachycená) 54/54 – bez cookie /
+  s UTM newsbreak bez cookie → přímý odkaz, žádný požadavek na `go.`; s cookie fit/check → `landing.js` + CTA `base2.php`; notfit bez CTA;
+  cookie + GPC → přímý odkaz, bez skriptu; žádná data kvízu v požadavcích, žádné JS chyby.
 
 - **Produkce**: commit `bfdd84e` (nová presell textace výsledků + zkrácená disclosure pod CTA), Cloudflare version
   `1e845486-2433-41bc-8c62-d1bd933050bb`, nasazeno ručně přes `npx wrangler deploy` 2026-12-17 (předchozí verze `1cd3afb1`, commit `651e4d0`).

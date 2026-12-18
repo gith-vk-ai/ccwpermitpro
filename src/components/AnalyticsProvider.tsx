@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { hasAnyTracking, tracking } from "@/config/tracking";
+import { hasConsentScopedTools, tracking } from "@/config/tracking";
 import { getConsent, initAnalytics, setConsent, track } from "@/lib/analytics";
 import { captureAttribution } from "@/lib/attribution";
 
@@ -16,7 +16,7 @@ export function AnalyticsProvider() {
     initAnalytics();
     // Reading consent from storage is only possible after mount.
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    setShowBanner(hasAnyTracking() && tracking.requireConsent && getConsent() === null);
+    setShowBanner(hasConsentScopedTools() && tracking.requireConsent && getConsent() === null);
   }, []);
 
   useEffect(() => {

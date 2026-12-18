@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 
 export default function PrivacyPage() {
   return (
-    <InfoPage title="Privacy Policy" updated="December 15, 2026">
+    <InfoPage title="Privacy Policy" updated="December 18, 2026">
       <p>
         This Privacy Policy explains what information CCWPermitPro.com (&quot;CCWPermitPro,&quot;
         &quot;we,&quot; &quot;us&quot;) collects, how it is used, and the choices available to you.
@@ -58,6 +58,34 @@ export default function PrivacyPage() {
         example, UTM tags or ad identifiers) to measure which campaigns perform well. Details are in
         our <a href="/cookies/">Cookie Policy</a>.
       </p>
+      <h2>Ad click tracking (CPV One)</h2>
+      <p>
+        If you arrive through one of our ads, the ad link first passes through our click-tracking
+        service, CPV One, at go.ccwpermitpro.com, before you reach our site. CPV One records that ad
+        click, including your IP address, browser and device information (such as browser type,
+        operating system, and device model), the ad and campaign that brought you here, and the
+        advertising network&apos;s click reference. It also sets a cookie with a random click
+        reference on ccwpermitpro.com.
+      </p>
+      <p>
+        While you are on our site, CPV One&apos;s script may record your screen size, whether you
+        stayed on the page, and how long you stayed. When you click through to our partner, the link
+        passes through CPV One so that a later purchase can be matched to your ad click. If you
+        complete a purchase with our partner, the affiliate network reports the completed purchase
+        to CPV One, which passes the completed purchase and the value of our affiliate commission to
+        the advertising network (such as NewsBreak) directly between their servers.
+      </p>
+      <p>
+        We do not pass any of your quiz answers to CPV One. We never pass your individual answers to
+        the qualification questions or your quiz result to CPV One, to advertising networks, or to
+        our affiliate partners.
+      </p>
+      <p>
+        If your browser sends a Global Privacy Control (GPC) signal, we don&apos;t load CPV
+        One&apos;s script on our site, and our partner links don&apos;t pass through CPV One. GPC
+        can&apos;t prevent CPV One from recording the original ad click, because that happens before
+        you reach our site.
+      </p>
       <h2>External websites and affiliate links</h2>
       <p>
         Our site links to external websites that we do not operate. Some of these links are
@@ -68,7 +96,7 @@ export default function PrivacyPage() {
       <h2>How we share information</h2>
       <p>
         We do not sell your personal information. We share data only with the service providers
-        described above (hosting, analytics, advertising measurement, and affiliate networks) for
+        described above (hosting, analytics, click tracking, advertising measurement, and affiliate networks) for
         the purposes described in this policy.
       </p>
       <h2>Your rights</h2>

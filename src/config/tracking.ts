@@ -15,6 +15,24 @@ export const tracking = {
   gtmId: "",
 
   /**
+   * CPV One click tracker (campaign 40: NewsBreak → landing page 1 → offer 1001).
+   * NewsBreak ads point at the CPV One Campaign URL on `root` (base.php), which sets
+   * the `cpvlabsubid` cookie on .ccwpermitpro.com and redirects to this site.
+   * Only visitors who arrive with that cookie get the official landing.js and a CTA
+   * through `ctaUrl` (base2.php → offer URL with s2={!subid!}); everyone else keeps
+   * the direct affiliate link. Values come from the tracking code CPV One generated.
+   * Set `enabled: false` to switch CPV One off entirely.
+   */
+  cpvOne: {
+    enabled: true,
+    root: "https://go.ccwpermitpro.com/",
+    engsec: "5",
+    clcsr: "1",
+    ctaUrl: "https://go.ccwpermitpro.com/base2.php",
+    subIdCookie: "cpvlabsubid",
+  },
+
+  /**
    * When true, no tracking script loads until the visitor accepts the cookie
    * banner. The banner is only shown when at least one provider is enabled.
    * Off for US traffic; turn on if targeting the EU/UK.
@@ -44,6 +62,12 @@ export const tracking = {
   ],
 } as const;
 
+/** Analytics providers fed by `track()` (GTM / GA4). */
 export function hasAnyTracking(): boolean {
   return Boolean(tracking.ga4Id || tracking.gtmId);
+}
+
+/** Any tool covered by the consent banner, including the CPV One tracker. */
+export function hasConsentScopedTools(): boolean {
+  return hasAnyTracking() || tracking.cpvOne.enabled;
 }

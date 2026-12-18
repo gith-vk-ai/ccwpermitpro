@@ -1,6 +1,9 @@
 import { hasAnyTracking, tracking } from "@/config/tracking";
 import { getAttribution } from "./attribution";
-import { readJson, writeJson } from "./storage";
+import { loadCpvOne } from "./cpvone";
+import { getConsent, gpcEnabled, privacyAllowsTracking, storeConsent, type Consent } from "./privacy";
+
+export { getConsent };
 
 /**
  * Funnel events. There is intentionally no purchase/conversion event:
@@ -28,9 +31,6 @@ const ga4Names: Record<EventName, string> = {
   OutboundAffiliateClick: "outbound_affiliate_click",
 };
 
-type Consent = "granted" | "denied";
-const CONSENT_KEY = "cpp_consent_v1";
-
 declare global {
   interface Window {
     dataLayer?: unknown[];
@@ -41,38 +41,33 @@ declare global {
 let loaded = false;
 const pending: Array<[EventName, EventParams]> = [];
 
-export function getConsent(): Consent | null {
-  return readJson<Consent>("local", CONSENT_KEY);
-}
-
 export function setConsent(value: Consent): void {
-  writeJson("local", CONSENT_KEY, value);
+  storeConsent(value);
   if (value === "granted") {
-    loadProviders();
-    flush();
+    if (hasAnyTracking()) {
+      loadProviders();
+      flush();
+    }
+    loadCpvOne();
   } else {
     pending.length = 0;
   }
 }
 
-function gpcEnabled(): boolean {
-  return (
-    tracking.honorGlobalPrivacyControl &&
-    (navigator as Navigator & { globalPrivacyControl?: boolean }).globalPrivacyControl === true
-  );
-}
-
 function trackingAllowed(): boolean {
-  if (!hasAnyTracking() || gpcEnabled()) return false;
-  return !tracking.requireConsent || getConsent() === "granted";
+  return hasAnyTracking() && privacyAllowsTracking();
 }
 
-/** Call once on app start. Loads providers if consent allows it. */
+/**
+ * Call once on app start. Loads providers if consent allows it, and CPV One's
+ * landing.js only for visitors who arrived through a CPV One campaign.
+ */
 export function initAnalytics(): void {
   if (trackingAllowed()) {
     loadProviders();
     flush();
   }
+  loadCpvOne();
 }
 
 export function track(name: EventName, params: EventParams = {}): void {
