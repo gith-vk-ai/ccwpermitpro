@@ -261,7 +261,16 @@ Po připojení repozitáře ve Workers Builds bude každý push do `main` = nasa
   odeslání, restart nad stejnou DB → stavy trvají, `pending` starší 120 s → `unknown` + `stale_pending`, čerstvý `pending` → 409;
   callback v DB nikde. Projektový Worker lokálně s D1: stránky a `/api/geo` 200, 404 beze změny, `sent` → duplicate,
   `unknown` → needs_review, 401/400/405. Frontend E2E 54/54. Čistý build, `tsc`, lint OK, 0 iCloud duplikátů.
-- **Produkce**: commity `ad9e4d0` (CPV One) + `4f48a14` (Privacy podle Data Options), Cloudflare version
+- **Produkce (2026-12-19)**: commit `59eea25` (NewsBreak postback + D1 + Privacy), Cloudflare version
+  `894812ad-6e54-4405-b4eb-caed9d50bc16` (binding `POSTBACK_DB` → `ccwpermitpro-postbacks`), nasazeno ručně přes `npx wrangler deploy`
+  (předchozí `e6aa4523`). Secret `NEWSBREAK_POSTBACK_SECRET` **nenastaven** (`wrangler secret list` = `[]`). Ověřeno: stránky 200, 404
+  beze změny, apex 301 se zachovaným query, `/api/newsbreak-postback` → `503 not_configured` (i s parametry, i se lomítkem), POST → 405,
+  hlavičky `no-store` + `noindex`, D1 prázdná (0/0), nová věta v Privacy živá; prohlížeč na produkci – CPV One / přímý odkaz / notfit /
+  GPC beze změny. Žádný skutečný ani testovací postback.
+  **Zjištěno 2026-12-19**: Cloudflare edge vkládá do HTML (jen pro prohlížeče) **Cloudflare Web Analytics** beacon
+  `static.cloudflareinsights.com/beacon.min.js` – není v kódu ani v `out/`, jde o nastavení zóny/účtu v dashboardu; 2026-12-18 tam ještě
+  nebyl. Načítá se všem včetně GPC a Privacy/Cookie Policy ho nezmiňují → **čeká na rozhodnutí** (vypnout v dashboardu, nebo zdokumentovat).
+- **Předchozí produkce**: commity `ad9e4d0` (CPV One) + `4f48a14` (Privacy podle Data Options), Cloudflare version
   `e6aa4523-8172-47c4-bd98-c2fc0a05c156`, nasazeno ručně přes `npx wrangler deploy` 2026-12-18 (předchozí verze `1e845486`, commit `bfdd84e`).
   Ověřeno na https://www.ccwpermitpro.com/: `/`, `/quiz/`, `/results/`, `/privacy/`, `/cookies/`, `/affiliate-disclosure/`, `/about/`,
   `/api/geo` → 200; apex `?engsec=5&clcsr=1` → 301 na www se zachovaným query; nové texty Privacy/Cookie živé. Prohlížeč (Playwright,
