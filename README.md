@@ -46,7 +46,7 @@ Dokud je `liveUrl` prázdné, CTA vede na neaffiliate `previewUrl` (teď `https:
 Po vložení schváleného affiliate odkazu do `liveUrl` se automaticky používá ten.
 `NEXT_PUBLIC_AFFILIATE_MODE=preview` vynutí preview i při vyplněném `liveUrl`.
 
-### CPV One (click tracker, od 2026-12-18 – lokálně, zatím NENASAZENO)
+### CPV One (click tracker, nasazeno 2026-12-18)
 Kampaň **40** „USA - NewsBreak - CCWPermitPro“, traffic source NewsBreak, typ Landing Page, LP **1** = `https://www.ccwpermitpro.com/`,
 offer **1001** (MaxBounty, payout 85 USD, „Country Wide Carry - Concealed - Skipth Path2“), tracking doména `https://go.ccwpermitpro.com/`
 (CNAME `cli-1872.clprdr.com`).
@@ -175,7 +175,17 @@ Po připojení repozitáře ve Workers Builds bude každý push do `main` = nasa
 
 ## Stav projektu (2026-12-18)
 
-- **CPV One (2026-12-18, lokálně, NECOMMITNUTO, NENASAZENO)**: integrace podle sekce CPV One. Změněno `src/config/tracking.ts`,
+- **Produkce**: commity `ad9e4d0` (CPV One) + `4f48a14` (Privacy podle Data Options), Cloudflare version
+  `e6aa4523-8172-47c4-bd98-c2fc0a05c156`, nasazeno ručně přes `npx wrangler deploy` 2026-12-18 (předchozí verze `1e845486`, commit `bfdd84e`).
+  Ověřeno na https://www.ccwpermitpro.com/: `/`, `/quiz/`, `/results/`, `/privacy/`, `/cookies/`, `/affiliate-disclosure/`, `/about/`,
+  `/api/geo` → 200; apex `?engsec=5&clcsr=1` → 301 na www se zachovaným query; nové texty Privacy/Cookie živé. Prohlížeč (Playwright,
+  produkční stránky a skutečný `landing.js`, pixely CPV One a `base2.php` zachycené lokálně, `/api/geo` simulováno jako TX) 54/54:
+  bez cookie / s UTM newsbreak → přímý MaxBounty odkaz byte po bytu, žádný požadavek na `go.`; s cookie fit/check → oficiální
+  `clpconfig` + `landing.js`, CTA `base2.php`; notfit bez CTA; cookie + GPC → přímý odkaz bez skriptu; žádná data kvízu, žádné JS chyby.
+  Žádná testovací konverze, reklamní kampaně nespuštěny. **S2S postbacky stále neotestované.**
+  Pozor: první `wrangler deploy` spadl na iCloud kopiích v `.next/cache/turbopack` („Failed to open database … invalid digit“) –
+  řešení `rm -rf .next out` těsně před deployem. 3 kopie, které iCloud vytvořil v `out/` až po nahrání, na produkci nejsou (404).
+- **CPV One (2026-12-18)**: integrace podle sekce CPV One. Změněno `src/config/tracking.ts`,
   `src/lib/analytics.ts`, `src/lib/outbound.ts`, `src/components/AffiliateCta.tsx`, `src/components/AnalyticsProvider.tsx`; nové
   `src/lib/cpvone.ts`, `src/lib/privacy.ts`. Privacy + Cookie Policy (schváleno 2026-12-18, „Last updated“ December 18, 2026):
   nová sekce „Ad click tracking (CPV One)“ – záznam reklamního kliku (IP, prohlížeč/zařízení, reklama a kampaň, click reference sítě),
@@ -190,7 +200,7 @@ Po připojení repozitáře ve Workers Builds bude každý push do `main` = nasa
   s UTM newsbreak bez cookie → přímý odkaz, žádný požadavek na `go.`; s cookie fit/check → `landing.js` + CTA `base2.php`; notfit bez CTA;
   cookie + GPC → přímý odkaz, bez skriptu; žádná data kvízu v požadavcích, žádné JS chyby.
 
-- **Produkce**: commit `bfdd84e` (nová presell textace výsledků + zkrácená disclosure pod CTA), Cloudflare version
+- **Předchozí produkce**: commit `bfdd84e` (nová presell textace výsledků + zkrácená disclosure pod CTA), Cloudflare version
   `1e845486-2433-41bc-8c62-d1bd933050bb`, nasazeno ručně přes `npx wrangler deploy` 2026-12-17 (předchozí verze `1cd3afb1`, commit `651e4d0`).
   Před nasazením: `main` = `origin/main`, čistý build (`rm -rf .next out`), tsc + lint bez chyb, 0 iCloud duplikátů v `out/`.
   Ověřeno na https://www.ccwpermitpro.com/ (desktop 1280 px + mobil 375 px):
