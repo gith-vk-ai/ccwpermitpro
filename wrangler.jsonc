@@ -10,6 +10,16 @@
   "build": {
     "command": "npm run build"
   },
+  // NewsBreak postback ledger (worker/postback-ledger.js, schema in migrations/).
+  // Created 2026-12-19 with `npx wrangler d1 create ccwpermitpro-postbacks` (region ENAM).
+  "d1_databases": [
+    {
+      "binding": "POSTBACK_DB",
+      "database_name": "ccwpermitpro-postbacks",
+      "database_id": "4e645d9a-8ab5-439c-81e2-6552bebea56b",
+      "migrations_dir": "migrations"
+    }
+  ],
   "assets": {
     "directory": "./out",
     "binding": "ASSETS",

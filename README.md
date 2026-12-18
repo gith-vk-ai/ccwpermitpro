@@ -19,6 +19,7 @@ Stejná kostra jako [languagesup](https://github.com/gith-vk-ai/languagesup).
 | Kde se ukládají odpovědi (citlivé jen v paměti) | `src/lib/quiz-state.ts` |
 | Modální okno „Just to confirm“ | `src/components/ConfirmAnswerDialog.tsx` |
 | Geolokace: endpoint `/api/geo` | `worker/index.js` |
+| S2S postback do NewsBreak: `/api/newsbreak-postback` | `worker/newsbreak-postback.js` (routing a evidence v `worker/index.js`) |
 | Geolokace: klient, seznam států | `src/lib/geo.ts`, `src/config/geo.ts` |
 | Kontaktní e-mail, datum právních textů | `src/config/site.ts` |
 | Hlavní stránka | `src/app/page.tsx` |
@@ -72,6 +73,78 @@ Tok: reklama NewsBreak → Campaign URL `go.ccwpermitpro.com/base.php?c=40&key=�
 - Ověřeno 2026-12-18: 1 testovací klik přes Campaign URL (makra `TEST…`, `clickid=TEST_NOCONV_1`), `base2.php` voláno s touto cookie
   **bez** následování přesměrování → `Location` = offer URL + `&s2=t12dyr1n_40_6931`; MaxBounty nebyl kontaktován, žádná konverze.
   **S2S postbacky zatím neotestované.**
+
+### NewsBreak postback (S2S) – nasazeno 2026-12-19, secret zatím NENASTAVEN (endpoint vrací 503)
+Tok: MaxBounty → CPV One (Traffic Source Postback kampaně 40, GET) → Worker `GET /api/newsbreak-postback` → NewsBreak
+`POST https://business.newsbreak.com/tracking/attributev2` (`Content-Type: text/plain`, tělo JSON
+`{"callback", "tracking_id": "2090873523746541569", "event_type": "complete_payment", "nb_value": <číslo>}`).
+Důvod: starší GET postback z CPV One přímo do NewsBreak hlásil Success, ale validace v NewsBreak se nedokončila; přímý POST prošel
+(odpověď `HTTP/2 200`, `Content-Type: application/json`, `Content-Length: 0`; NewsBreak pak potvrdil validaci Complete Payment).
+
+URL pro CPV One (kampaň 40 → Traffic Source Postback), `<SECRET>` = hodnota Worker Secret:
+`https://www.ccwpermitpro.com/api/newsbreak-postback?secret=<SECRET>&callback={!tscode!}&revenue={!revenue!}&subid={!subid!}`
+
+| Parametr | Význam | Validace |
+| --- | --- | --- |
+| `secret` | sdílený token = Worker Secret `NEWSBREAK_POSTBACK_SECRET` (min. 32 znaků, doporučeno `openssl rand -hex 32`) | porovnání v konstantním čase přes SHA-256 |
+| `callback` | externí click ID NewsBreak (`{!tscode!}`), přeposílá se beze změny, **neukládá se** | 8–1024 viditelných ASCII znaků, bez nenahrazených maker |
+| `revenue` | skutečná provize (`{!revenue!}`) → `nb_value` jako číslo | `0 < x ≤ 10000`, max. 4 desetinná místa, zaokrouhleno na 2 |
+| `subid` | interní SubID CPV One (`{!subid!}`) – klíč evidence a kontroly duplicit | `[A-Za-z0-9_-]{4,128}` |
+
+Query se parsuje ručně: literál `+` v `callback` zůstává `+` (URLSearchParams by z něj udělal mezeru), opakovaný parametr = 400.
+
+**Evidence a duplicity – Cloudflare D1** (binding `POSTBACK_DB`, databáze `ccwpermitpro-postbacks`,
+`database_id` `4e645d9a-8ab5-439c-81e2-6552bebea56b`, region ENAM, vytvořena 2026-12-19, migrace `0001` aplikována), schéma
+`migrations/0001_postbacks.sql`, kód `worker/postback-ledger.js`). Tabulka `postbacks` má jeden řádek na SubID:
+
+| Stav | Kdy | Další postback se stejným SubID |
+| --- | --- | --- |
+| `pending` | převzato, požadavek do NewsBreak běží | `409 in_progress` |
+| `sent` | NewsBreak odpověděl 2xx | `200 duplicate`, NewsBreak se nevolá |
+| `rejected` | NewsBreak odpověděl jednoznačně 4xx (kromě 408) – nepřijato | smí se znovu odeslat (`attempts` + 1) |
+| `unknown` | timeout (10 s), síťová chyba, 5xx nebo 408, případně `pending` starší 120 s (Worker spadl uprostřed) | `409 needs_review`, **nikdy se automaticky neodesílá** |
+
+Každý `unknown` se navíc zapíše do samostatné tabulky `postback_review` (důvod `timeout` / `network` / `http_status` /
+`stale_pending`, stav NewsBreak, čas). Převzetí SubID je atomické (`INSERT … ON CONFLICT DO NOTHING`, podmíněné `UPDATE`,
+D1 batch jako transakce) – ze souběžných požadavků vyhraje jen jeden. Ukládá se jen SubID, částka, stav, počet pokusů, HTTP stav
+NewsBreak a časy; callback, secret ani nic z kvízu ne.
+
+Odpovědi: `405` jiná metoda než GET · `503 not_configured` chybí/slabý secret nebo binding D1 · `401` špatný secret (před validací) ·
+`400 invalid` + seznam polí · `200 duplicate` · `409 in_progress` · `409 needs_review` · `200 sent` · `502 newsbreak_rejected` (4xx) ·
+`502/504 unknown_outcome` (5xx/408, síť / timeout) · `503 ledger_unavailable` (chyba D1 – nic se neodešle).
+Hlavičky `no-store` + `noindex`. Logy (JSON, `src: newsbreak-postback`) obsahují jen událost, SubID, částku, HTTP stav NewsBreak,
+délku jeho odpovědi a zda se zápis do D1 povedl – **nikdy secret, callback ani tělo odpovědi NewsBreak**.
+
+**Ruční kontrola nejistých případů** (produkce: `--remote`, lokálně `--local`):
+
+```bash
+# otevřené případy
+npx wrangler d1 execute ccwpermitpro-postbacks --remote --command \
+  "SELECT id, subid, revenue, reason, upstream_status, datetime(created_at/1000,'unixepoch') AS at FROM postback_review WHERE resolved_at IS NULL"
+# NewsBreak konverzi MÁ (ověřeno v NewsBreak Ads Manageru) → uzavřít jako odeslanou
+npx wrangler d1 execute ccwpermitpro-postbacks --remote --command \
+  "UPDATE postbacks SET status='sent', updated_at=unixepoch()*1000 WHERE subid='<SUBID>' AND status='unknown';
+   UPDATE postback_review SET resolved_at=unixepoch()*1000, resolution='confirmed_received' WHERE subid='<SUBID>' AND resolved_at IS NULL"
+# NewsBreak konverzi NEMÁ → povolit nové odeslání (pak znovu spustit postback v CPV One)
+npx wrangler d1 execute ccwpermitpro-postbacks --remote --command \
+  "UPDATE postbacks SET status='rejected', updated_at=unixepoch()*1000 WHERE subid='<SUBID>' AND status='unknown';
+   UPDATE postback_review SET resolved_at=unixepoch()*1000, resolution='released_for_retry' WHERE subid='<SUBID>' AND resolved_at IS NULL"
+```
+
+**Postup produkčního nasazení** (každý krok jen po schválení; secret zadává uživatel, nikdy do chatu ani repozitáře):
+1. ✅ 2026-12-19: `npx wrangler d1 create ccwpermitpro-postbacks` → `database_id` ve `wrangler.jsonc`.
+2. ✅ 2026-12-19: `npx wrangler d1 migrations apply ccwpermitpro-postbacks --remote`; tabulky `postbacks`, `postback_review`,
+   index `postback_review_open`, obě tabulky prázdné.
+3. ✅ 2026-12-19: commit + push, `rm -rf .next out && npx wrangler deploy`; bez secretu endpoint vrací `503`.
+4. **Další krok** – secret: `openssl rand -hex 32` → `npx wrangler secret put NEWSBREAK_POSTBACK_SECRET` (vytvoří novou verzi Workeru).
+5. Ověření bez kontaktu s NewsBreak: bez/špatný secret → `401`; správný secret + nenahrazené makro → `400`; POST → `405`;
+   web `/`, `/quiz/`, `/results/`, `/api/geo` → 200; `wrangler deployments list`.
+6. V CPV One (kampaň 40) vložit URL do Traffic Source Postback a **současně vypnout starý GET postback přímo do NewsBreak**
+   (jinak by šla konverze dvakrát).
+7. První skutečnou konverzi zkontrolovat v D1 (`SELECT … FROM postbacks ORDER BY updated_at DESC LIMIT 5`), v CPV One
+   a v NewsBreak; `postback_review` musí být prázdné.
+8. Rollback kódu: `npx wrangler rollback`. Rotace secretu: nový `secret put` + úprava URL v CPV One.
+   Secret je součástí URL – výstup `wrangler tail` nesdílet.
 
 ### Obsah
 Texty záměrně neuvádějí konkrétní požadavky jednotlivých států (liší se a mění) a web všude uvádí, že nejde o právní radu.
@@ -173,8 +246,21 @@ Rollback: `npx wrangler rollback`.
 
 Po připojení repozitáře ve Workers Builds bude každý push do `main` = nasazení na živý web (build command v dashboardu může zůstat prázdný).
 
-## Stav projektu (2026-12-18)
+## Stav projektu (2026-12-19)
 
+- **NewsBreak postback (2026-12-19)**: `worker/newsbreak-postback.js`, `worker/postback-ledger.js` (D1, schváleno 2026-12-19),
+  `migrations/0001_postbacks.sql`, binding `POSTBACK_DB` ve `wrangler.jsonc`, routing ve `worker/index.js`, `.dev.vars*` v `.gitignore`.
+  Vzdálená D1 `ccwpermitpro-postbacks` vytvořena a migrovaná (2026-12-19), Worker nasazen; secret **nenastaven** → endpoint `503`,
+  žádný skutečný ani testovací postback do NewsBreak. Privacy Policy („Last updated“ December 19, 2026) doplněna o předávání
+  konverze přes náš server a evidenci v Cloudflare databázi (SubID CPV One, provize, stav doručení, čas; bez click reference NewsBreak
+  a bez dat z kvízu). **Otevřené**: doba uchovávání záznamů v D1 není stanovena. Úspěch = HTTP 2xx (NewsBreak vrací 200 s prázdným tělem).
+  Testy: 55/55 unit (mock NewsBreak: payload, `text/plain`, `+`, validace, makra, 401/405/503, duplicity, 4xx → retry,
+  5xx/408/timeout/síť → `unknown` + review a žádné nové odeslání, logy bez secretu/callbacku/těla odpovědi);
+  workerd + lokální D1 + mock NewsBreak: duplicita, 20 souběžných požadavků se stejným SubID → 1× 200 + 19× 409 a 1 volání
+  NewsBreak, 10 různých SubID paralelně → 10 volání, 400 → retry → sent, 500 a timeout → `unknown`/`needs_review` bez dalšího
+  odeslání, restart nad stejnou DB → stavy trvají, `pending` starší 120 s → `unknown` + `stale_pending`, čerstvý `pending` → 409;
+  callback v DB nikde. Projektový Worker lokálně s D1: stránky a `/api/geo` 200, 404 beze změny, `sent` → duplicate,
+  `unknown` → needs_review, 401/400/405. Frontend E2E 54/54. Čistý build, `tsc`, lint OK, 0 iCloud duplikátů.
 - **Produkce**: commity `ad9e4d0` (CPV One) + `4f48a14` (Privacy podle Data Options), Cloudflare version
   `e6aa4523-8172-47c4-bd98-c2fc0a05c156`, nasazeno ručně přes `npx wrangler deploy` 2026-12-18 (předchozí verze `1e845486`, commit `bfdd84e`).
   Ověřeno na https://www.ccwpermitpro.com/: `/`, `/quiz/`, `/results/`, `/privacy/`, `/cookies/`, `/affiliate-disclosure/`, `/about/`,

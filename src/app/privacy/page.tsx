@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 
 export default function PrivacyPage() {
   return (
-    <InfoPage title="Privacy Policy" updated="December 18, 2026">
+    <InfoPage title="Privacy Policy" updated="December 19, 2026">
       <p>
         This Privacy Policy explains what information CCWPermitPro.com (&quot;CCWPermitPro,&quot;
         &quot;we,&quot; &quot;us&quot;) collects, how it is used, and the choices available to you.
@@ -80,7 +80,16 @@ export default function PrivacyPage() {
         passes through CPV One so that a later purchase can be matched to your ad click. If you
         complete a purchase with our partner, the affiliate network reports the completed purchase
         to CPV One, which passes the completed purchase and the value of our affiliate commission to
-        the advertising network (such as NewsBreak) directly between their servers.
+        the advertising network (such as NewsBreak) directly between servers.
+      </p>
+      <p>
+        This report travels through our own server (hosted by Cloudflare) before it reaches the
+        advertising network. Our server forwards only what the network needs to credit the ad: its
+        click reference, the type of event (a completed purchase), and the value of our affiliate
+        commission. To avoid reporting the same purchase twice, we keep a record in our Cloudflare
+        database with CPV One&apos;s random click reference, the commission value, whether the
+        report was delivered, and when. We don&apos;t store the advertising network&apos;s click
+        reference, and this record contains no quiz answers or results.
       </p>
       <p>
         We do not pass any of your quiz answers to CPV One. We never pass your individual answers to

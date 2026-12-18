@@ -1,6 +1,9 @@
 // Runs before the static assets: sends every request to the canonical
-// https://www.ccwpermitpro.com origin (301), answers /api/geo, then serves
-// the static site.
+// https://www.ccwpermitpro.com origin (301), answers /api/geo and
+// /api/newsbreak-postback, then serves the static site.
+import { handleNewsbreakPostback } from "./newsbreak-postback.js";
+import { d1Ledger } from "./postback-ledger.js";
+
 const CANONICAL_HOST = "www.ccwpermitpro.com";
 const REDIRECT_HOSTS = new Set(["ccwpermitpro.com"]);
 
@@ -31,6 +34,15 @@ function geo(request) {
   return new Response(request.method === "HEAD" ? null : JSON.stringify(body), { headers: GEO_HEADERS });
 }
 
+/**
+ * Duplicate-protection store for the NewsBreak postback: D1 binding POSTBACK_DB
+ * (wrangler.jsonc, schema in migrations/). Without the binding the endpoint
+ * answers 503 and forwards nothing (fail closed).
+ */
+function postbackLedger(env) {
+  return env && env.POSTBACK_DB ? d1Ledger(env.POSTBACK_DB) : null;
+}
+
 const worker = {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -42,6 +54,9 @@ const worker = {
       return Response.redirect(url.toString(), 301);
     }
     if (url.pathname === "/api/geo" || url.pathname === "/api/geo/") return geo(request);
+    if (url.pathname === "/api/newsbreak-postback" || url.pathname === "/api/newsbreak-postback/") {
+      return handleNewsbreakPostback(request, env, { ledger: postbackLedger(env) });
+    }
     return env.ASSETS.fetch(request);
   },
 };
